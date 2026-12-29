@@ -10,7 +10,7 @@ let legacySwift: [SwiftSetting] = [.swiftLanguageMode(.v5)]
 
 let package = Package(
     name: "iOSApplication",
-    platforms: [.iOS(.v26)],
+    platforms: [.iOS(.v26), .macOS(.v14)],
     products: [
         .library(name: "AppFeature", targets: ["AppFeature"]),
         .library(name: "Common", targets: ["Common"]),
@@ -20,6 +20,8 @@ let package = Package(
         .library(name: "DesignSystem", targets: ["DesignSystem"]),
         .library(name: "Clients", targets: ["Clients"]),
         .library(name: "Fixtures", targets: ["Fixtures"]),
+        .library(name: "GalleryFeature", targets: ["GalleryFeature"]),
+        .library(name: "PlaceFeature", targets: ["PlaceFeature"]),
     ],
     dependencies: [
         // TCA 1.25+ (D-02). The ComposableArchitecture2Deprecations trait surfaces
@@ -82,6 +84,30 @@ let package = Package(
         .testTarget(
             name: "FixturesTests",
             dependencies: ["Fixtures", "Clients", "Domain"]
+        ),
+
+        // G01 — photo pager with caption, "X of Y", Close.
+        .target(
+            name: "GalleryFeature",
+            dependencies: [
+                "Domain", "DesignSystem",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
+        ),
+
+        // E03 — place / event detail. Owns G01 presentation.
+        .target(
+            name: "PlaceFeature",
+            dependencies: [
+                "Domain", "DesignSystem", "Clients", "GalleryFeature",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
+        ),
+        .testTarget(
+            name: "PlaceFeatureTests",
+            dependencies: ["PlaceFeature", "Fixtures", "Clients", "Domain",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
         ),
     ]
 )

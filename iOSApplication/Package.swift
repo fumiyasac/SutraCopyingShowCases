@@ -23,6 +23,7 @@ let package = Package(
         .library(name: "GalleryFeature", targets: ["GalleryFeature"]),
         .library(name: "PlaceFeature", targets: ["PlaceFeature"]),
         .library(name: "ExploreFeature", targets: ["ExploreFeature"]),
+        .library(name: "StoriesFeature", targets: ["StoriesFeature"]),
     ],
     dependencies: [
         // TCA 1.25+ (D-02). The ComposableArchitecture2Deprecations trait surfaces
@@ -127,6 +128,23 @@ let package = Package(
             name: "ExploreFeature",
             dependencies: [
                 "Clients", "Domain", "DesignSystem", "PlaceFeature",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
+        ),
+
+        // S01. Search and pagination live here; S02 (StoryFeature) arrives
+        // later in P2 as part of this target.
+        .target(
+            name: "StoriesFeature",
+            dependencies: [
+                "Clients", "Domain", "DesignSystem",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
+        ),
+        .testTarget(
+            name: "StoriesFeatureTests",
+            dependencies: [
+                "StoriesFeature", "Fixtures", "Clients", "Domain",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
             ]
         ),

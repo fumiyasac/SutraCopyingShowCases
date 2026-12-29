@@ -26,22 +26,26 @@ public struct StoriesFeature: Sendable {
     public struct State: Equatable {
         public var rawQuery: String
         public var normalizedTerm: String
-        public var scope: Scope
+        public var selectedScope: Scope
         public var savedIDs: Set<StoryID>
+        public var favoritesEditable: Bool
         public var generation: Int
         public var items: [Story]
         public var nextCursor: String?
         public var status: Status
+        public var path = StackState<Path.State>()
 
         public init(
             rawQuery: String = "",
-            scope: Scope = .all,
-            savedIDs: Set<StoryID> = []
+            selectedScope: Scope = .all,
+            savedIDs: Set<StoryID> = [],
+            favoritesEditable: Bool = true
         ) {
             self.rawQuery = rawQuery
             self.normalizedTerm = SearchTerm(rawQuery).normalized
-            self.scope = scope
+            self.selectedScope = selectedScope
             self.savedIDs = savedIDs
+            self.favoritesEditable = favoritesEditable
             self.generation = 0
             self.items = []
             self.nextCursor = nil
@@ -52,8 +56,8 @@ public struct StoriesFeature: Sendable {
         public var condition: Condition {
             Condition(
                 term: normalizedTerm,
-                scope: scope,
-                savedIDs: scope == .saved ? savedIDs : []
+                selectedScope: selectedScope,
+                savedIDs: selectedScope == .saved ? savedIDs : []
             )
         }
 
@@ -62,13 +66,13 @@ public struct StoriesFeature: Sendable {
         }
 
         public var isEmptySaved: Bool {
-            status == .loaded && items.isEmpty && scope == .saved && normalizedTerm.isEmpty
+            status == .loaded && items.isEmpty && selectedScope == .saved && normalizedTerm.isEmpty
         }
     }
 
     public struct Condition: Equatable, Hashable, Sendable {
         public let term: String
-        public let scope: Scope
+        public let selectedScope: Scope
         public let savedIDs: Set<StoryID>
     }
 
@@ -79,6 +83,8 @@ public struct StoriesFeature: Sendable {
         case firstPageResponse(Result<StoryPage, EquatableError>, generation: Int)
         case appendResponse(Result<StoryPage, EquatableError>, generation: Int, cursor: String)
         case savedIDsChanged(Set<StoryID>)
+        case path(StackActionOf<Path>)
+        case delegate(Delegate)
 
         @CasePathable
         public enum View {
@@ -89,7 +95,18 @@ public struct StoriesFeature: Sendable {
             case tryAgainTapped
             case clearSearchTapped
             case appendRequested
+            case rowTapped(StoryID)
         }
+
+        @CasePathable
+        public enum Delegate: Equatable {
+            case toggleFavorite(StoryID)
+        }
+    }
+
+    @Reducer
+    public enum Path {
+        case story(StoryFeature)
     }
 
     @Dependency(\.contentClient) var contentClient
@@ -121,9 +138,9 @@ public struct StoriesFeature: Sendable {
                 state.normalizedTerm = newTerm
                 return bumpGenerationAndScheduleDebounce(&state)
 
-            case .view(.scopeChanged(let scope)):
-                guard scope != state.scope else { return .none }
-                state.scope = scope
+            case .view(.scopeChanged(let selectedScope)):
+                guard selectedScope != state.selectedScope else { return .none }
+                state.selectedScope = selectedScope
                 return fetchFirstPage(immediate: true, state: &state)
 
             case .view(.searchSubmitted),
@@ -149,7 +166,7 @@ public struct StoriesFeature: Sendable {
                         let page = try await contentClient.stories(
                             StoriesRequest(
                                 query: cond.term.isEmpty ? nil : cond.term,
-                                ids:   cond.scope == .saved ? Array(cond.savedIDs) : nil,
+                                ids:   cond.selectedScope == .saved ? Array(cond.savedIDs) : nil,
                                 first: 10,
                                 after: cursor
                             )
@@ -196,13 +213,45 @@ public struct StoriesFeature: Sendable {
                 return .none
 
             case .savedIDsChanged(let ids):
-                guard state.savedIDs != ids else { return .none }
+                let needsRefetch = state.selectedScope == .saved && state.savedIDs != ids
                 state.savedIDs = ids
-                // The condition only changes when the Saved tab is active.
-                guard state.scope == .saved else { return .none }
-                return fetchFirstPage(immediate: true, state: &state)
+                // Forward to any open StoryFeature so its save bit stays in sync.
+                for id in state.path.ids {
+                    if case var .story(s) = state.path[id: id] {
+                        s.isSaved = ids.contains(s.storyID)
+                        s.saveButtonState = state.favoritesEditable ? .enabled : .disabled
+                        state.path[id: id] = .story(s)
+                    }
+                }
+                if needsRefetch {
+                    return fetchFirstPage(immediate: true, state: &state)
+                }
+                return .none
+
+            case .view(.rowTapped(let id)):
+                let saved = state.savedIDs.contains(id)
+                let saveState: StoryFeature.SaveButtonState =
+                    state.favoritesEditable ? .enabled : .disabled
+                state.path.append(
+                    .story(StoryFeature.State(
+                        storyID: id,
+                        isSaved: saved,
+                        saveButtonState: saveState
+                    ))
+                )
+                return .none
+
+            case .path(.element(id: _, action: .story(.delegate(.toggleFavorite(let id))))):
+                return .send(.delegate(.toggleFavorite(id)))
+
+            case .path:
+                return .none
+
+            case .delegate:
+                return .none
             }
         }
+        .forEach(\.path, action: \.path)
     }
 
     // MARK: - Helpers
@@ -214,7 +263,7 @@ public struct StoriesFeature: Sendable {
         state.status = .loading
         let gen = state.generation
         let cond = state.condition
-        if cond.scope == .saved, cond.savedIDs.isEmpty, cond.term.isEmpty {
+        if cond.selectedScope == .saved, cond.savedIDs.isEmpty, cond.term.isEmpty {
             // Empty Saved + no query: no request. Spec: 保存ID集合が空なら通信しない。
             state.status = .loaded
             return .cancel(id: CancelID.firstPage)
@@ -227,7 +276,7 @@ public struct StoriesFeature: Sendable {
                     let page = try await contentClient.stories(
                         StoriesRequest(
                             query: cond.term.isEmpty ? nil : cond.term,
-                            ids:   cond.scope == .saved ? Array(cond.savedIDs) : nil,
+                            ids:   cond.selectedScope == .saved ? Array(cond.savedIDs) : nil,
                             first: 10,
                             after: nil
                         )
@@ -269,3 +318,5 @@ public struct EquatableError: Equatable, Error, Sendable {
         lhs.message == rhs.message
     }
 }
+
+extension StoriesFeature.Path.State: Equatable {}

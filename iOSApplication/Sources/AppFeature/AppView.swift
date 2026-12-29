@@ -2,6 +2,7 @@
 import ComposableArchitecture
 import DesignSystem
 import ExploreFeature
+import StoriesFeature
 import SwiftUI
 
 public struct AppView: View {
@@ -19,21 +20,18 @@ public struct AppView: View {
             .tabItem { Label("Explore", systemImage: "map") }
             .tag(AppFeature.Tab.explore)
 
-            StoriesTabPlaceholder()
-                .tabItem { Label("Stories", systemImage: "book") }
-                .tag(AppFeature.Tab.stories)
+            StoriesView(
+                store: store.scope(state: \.stories, action: \.stories)
+            )
+            .tabItem { Label("Stories", systemImage: "book") }
+            .tag(AppFeature.Tab.stories)
 
             ItinerariesTabPlaceholder()
                 .tabItem { Label("Itineraries", systemImage: "point.topleft.down.curvedto.point.bottomright.up") }
                 .tag(AppFeature.Tab.itineraries)
         }
         .tint(KWColor.vermilion)
-    }
-}
-
-private struct StoriesTabPlaceholder: View {
-    var body: some View {
-        placeholder(title: "Stories", message: "Stories arrive in P2.")
+        .task { store.send(.task) }
     }
 }
 

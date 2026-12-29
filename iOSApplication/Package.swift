@@ -46,7 +46,7 @@ let package = Package(
             name: "AppFeature",
             dependencies: [
                 "Clients", "Domain", "DesignSystem", "ExploreFeature",
-                "PlaceFeature", "Fixtures",
+                "PlaceFeature", "StoriesFeature", "Fixtures",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
             ],
             swiftSettings: legacySwift

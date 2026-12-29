@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "now": "2027-04-10T10:00:00+09:00",
+  "photos": [
+    { "id": "photo-garden-pond",    "assetKey": "garden-pond",    "alt": "A stone bridge crosses a still pond beneath green pines." },
+    { "id": "photo-garden-pine",    "assetKey": "garden-pine",    "alt": "A wooden support rests beneath a spreading pine branch." },
+    { "id": "photo-garden-water",   "assetKey": "garden-water",   "alt": "A maple leaf floats among ripples on the pond." },
+    { "id": "photo-tea-street",     "assetKey": "tea-street",     "alt": "Wooden lattice facades line a quiet stone street." },
+    { "id": "photo-food-bowl",      "assetKey": "food-bowl",      "alt": "Slices of fish and scallions cover a bowl of rice." },
+    { "id": "photo-food-sweet",     "assetKey": "food-sweet",     "alt": "A flower-shaped sweet sits beside a wooden pick." },
+    { "id": "photo-shop-gold",      "assetKey": "shop-gold",      "alt": "A thin sheet of gold leaf curls above a lacquer tray." },
+    { "id": "photo-shop-pottery",   "assetKey": "shop-pottery",   "alt": "Painted porcelain dishes sit on a wooden shelf." },
+    { "id": "photo-stay-townhouse", "assetKey": "stay-townhouse", "alt": "A low table faces a small courtyard through open screens." },
+    { "id": "photo-stay-modern",    "assetKey": "stay-modern",    "alt": "A paper lamp hangs beside a neatly made bed." },
+    { "id": "photo-event-lights",   "assetKey": "event-lights",   "alt": "Warm paper lights reflect in a dark canal." },
+    { "id": "photo-event-craft",    "assetKey": "event-craft",    "alt": "Ceramics and folded cloth are arranged beneath a canvas awning." },
+    { "id": "photo-story-rain",     "assetKey": "story-rain",     "alt": "A dry strip of stone runs beside wet paving." },
+    { "id": "photo-story-tea",      "assetKey": "story-tea",      "alt": "A little green tea remains in a handmade bowl." },
+    { "id": "photo-story-hands",    "assetKey": "story-hands",    "alt": "A fine brush lies beside a partly painted plate." },
+    { "id": "photo-story-pond",     "assetKey": "story-pond",     "alt": "Pine branches appear upside down in the water." },
+    { "id": "photo-plan-a",         "assetKey": "plan-a",         "alt": "A tea bowl stands by a lattice window overlooking a lane." },
+    { "id": "photo-plan-b",         "assetKey": "plan-b",         "alt": "A painted dish and gold leaf sit by a garden window." },
+    { "id": "photo-banner-stories", "assetKey": "banner-stories", "alt": "An indigo notebook lies beside a garden window." },
+    { "id": "photo-banner-plans",   "assetKey": "banner-plans",   "alt": "A curved path leads to a wooden garden gate." }
+  ],
+
+  "places": [
+    {
+      "id": "place-garden",
+      "category": "SIGHTS",
+      "title": "Kenrokuen Garden",
+      "area": "Kenrokuen",
+      "summary": "A large hilltop garden of ponds, pines, and tea houses, built in stages over several centuries.",
+      "notes": "Enter from the east gate. The pond view is best in late afternoon when the pines are lit from behind.",
+      "isSample": false,
+      "photoIDs": ["photo-garden-pond", "photo-garden-pine", "photo-garden-water"],
+      "startsAt": null,
+      "endsAt": null,
+      "relatedStoryIDs": ["story-pond"]
+    },
+    {
+      "id": "place-street",
+      "category": "SIGHTS",
+      "title": "Higashi Chaya District",
+      "area": "Higashi Chaya",
+      "summary": "A short stretch of two-storey wooden tea houses with latticed facades, still used daily.",
+      "notes": "Walk the inner alley before the main street fills up. The wooden screens show weather particularly well.",
+      "isSample": false,
+      "photoIDs": ["photo-tea-street"],
+      "startsAt": null,
+      "endsAt": null,
+      "relatedStoryIDs": ["story-rain"]
+    },
+    {
+      "id": "place-bowl",
+      "category": "FOOD",
+      "title": "Donburi Counter",
+      "area": "Omicho Market",
+      "summary": "A counter-only shop serving bowls of fish over seasoned rice, popular at lunch.",
+      "notes": "Lunch only. Order at the counter and point at what you want.",
+      "isSample": true,
+      "photoIDs": ["photo-food-bowl"],
+      "startsAt": null,
+      "endsAt": null,
+      "relatedStoryIDs": []
+    },
+    {
+      "id": "place-sweet",
+      "category": "FOOD",
+      "title": "Wagashi House",
+      "area": "Nagamachi",
+      "summary": "A small confectioner whose seasonal sweets are made to accompany bitter green tea.",
+      "notes": "Ask for the seasonal confection. Tea is served sitting down.",
+      "isSample": true,
+      "photoIDs": ["photo-food-sweet"],
+      "startsAt": null,
+      "endsAt": null,
+      "relatedStoryIDs": ["story-tea"]
+    },
+    {
+      "id": "place-gold",
+      "category": "SHOPPING",
+      "title": "Kinpaku Workshop",
+      "area": "Higashi Chaya",
+      "summary": "A workshop and shop built around gold leaf, with demonstrations and small finished pieces.",
+      "notes": "The leaf-pressing demonstration happens hourly. Powdered leaf is cheaper than the sheets.",
+      "isSample": true,
+      "photoIDs": ["photo-shop-gold"],
+      "startsAt": null,
+      "endsAt": null,
+      "relatedStoryIDs": []
+    },
+    {
+      "id": "place-pottery",
+      "category": "SHOPPING",
+      "title": "Kutani Plate Shop",
+      "area": "Katamachi",
+      "summary": "A ceramic shop with painted porcelain and plain stoneware from local kilns.",
+      "notes": "Small pieces travel well in hand luggage. Seconds are marked on a lower shelf.",
+      "isSample": true,
+      "photoIDs": ["photo-shop-pottery"],
+      "startsAt": null,
+      "endsAt": null,
+      "relatedStoryIDs": ["story-hands"]
+    },
+    {
+      "id": "place-townhouse",
+      "category": "STAYS",
+      "title": "Machiya Rooms",
+      "area": "Nagamachi",
+      "summary": "A short stay in a converted townhouse, two guest rooms and a shared courtyard.",
+      "notes": "Two rooms, one shared bath. Breakfast is cold.",
+      "isSample": true,
+      "photoIDs": ["photo-stay-townhouse"],
+      "startsAt": null,
+      "endsAt": null,
+      "relatedStoryIDs": []
+    },
+    {
+      "id": "place-modern",
+      "category": "STAYS",
+      "title": "Washi Hotel",
+      "area": "Kanazawa Station",
+      "summary": "A compact modern hotel with a paper-lamp lobby, close to the main shopping street.",
+      "notes": "Street-facing rooms hear the morning tram. Ask for the courtyard side if light sleep matters.",
+      "isSample": true,
+      "photoIDs": ["photo-stay-modern"],
+      "startsAt": null,
+      "endsAt": null,
+      "relatedStoryIDs": []
+    },
+    {
+      "id": "place-lights",
+      "category": "EVENTS",
+      "title": "Canal Light Evenings",
+      "area": "Asanogawa",
+      "summary": "Paper lanterns along the canal for three evenings, synchronised with the tea-house hours.",
+      "notes": "Starts at 6 pm each evening. Allow forty-five minutes for the full route along the canal.",
+      "isSample": true,
+      "photoIDs": ["photo-event-lights"],
+      "startsAt": "2027-04-09T18:00:00+09:00",
+      "endsAt":   "2027-04-11T21:00:00+09:00",
+      "relatedStoryIDs": []
+    },
+    {
+      "id": "place-fair",
+      "category": "EVENTS",
+      "title": "Spring Craft Fair",
+      "area": "Kenrokuen Edge",
+      "summary": "An outdoor craft market for two days, with twenty-odd potters, lacquerers, and textile makers.",
+      "notes": "Vendor list changes each day. Arrive early for the glass booth.",
+      "isSample": true,
+      "photoIDs": ["photo-event-craft"],
+      "startsAt": "2027-04-17T10:00:00+09:00",
+      "endsAt":   "2027-04-18T17:00:00+09:00",
+      "relatedStoryIDs": []
+    }
+  ],
+
+  "stories": [
+    {
+      "id": "story-rain",
+      "title": "After the Rain",
+      "summary": "Walking Higashi Chaya just after the rain, when the street is still half wet and the shopkeepers have not started to sweep.",
+      "publishedAt": "2027-03-28T09:00:00+09:00",
+      "minutes": 2,
+      "tags": ["rain", "chaya", "slow"],
+      "coverPhotoID": "photo-story-rain",
+      "body": [
+        { "position": 1, "text": "The rain has stopped, but the street is still holding on to it. Under the eaves, a narrow strip of stone is already dry. Past that strip, the paving is darker than it was this morning, and the wooden lattices at eye level have pulled the weather into their grain.", "photoID": null },
+        { "position": 2, "text": "A side alley opens between two tea houses, shoulder-width, and the light inside it is the colour of a cold apple. There is no one on the alley. A black cat looks out from the second house and decides not to come down the step. A delivery bicycle rattles two streets over and stops. Everything close is quiet in a way that makes distant sounds sharper.", "photoID": "photo-tea-street" },
+        { "position": 3, "text": "At the corner, a doorway opens two inches and a sliding screen moves across the gap. Nothing passes through. A moment later it closes again. If you stay here for twenty minutes, you will see the street change twice. The sky softens, the light turns from cold to warm along the top of the walls, and the strip under the eaves grows to cover the whole stone. By then the shopkeepers will have begun to sweep what the weather left, and the street will be ready to be walked on properly.", "photoID": null }
+      ],
+      "placeIDs": ["place-street"]
+    },
+    {
+      "id": "story-hands",
+      "title": "The Edge of a Plate",
+      "summary": "A painter adds a thin blue circle along the outer edge of a plate, and the plate stops being decorative.",
+      "publishedAt": "2027-03-14T09:00:00+09:00",
+      "minutes": 1,
+      "tags": ["pottery", "studio", "hands"],
+      "coverPhotoID": "photo-story-hands",
+      "body": [
+        { "position": 1, "text": "The painter sets the plate on a low stand and turns it a quarter of the way around. A line of blue, thinner than a hair, follows the outer lip without once wavering. He lifts the brush, dips it into a small dish, and draws the next line beside the first. Between them there is barely the width of a pencil.", "photoID": null },
+        { "position": 2, "text": "What you are watching is not decoration being added. It is the edge of the plate being found and then held. A plate without this line has a shape; a plate with it has a boundary. The difference shows up only when you pick it up: your thumb lands on the second circle and you know, before you look, which side is up.", "photoID": "photo-shop-pottery" },
+        { "position": 3, "text": "After six plates, he sets down the brush, dries his fingers on a cloth, and begins again with a new colour. The shelf behind him holds last week's work: cups the colour of unglazed stone, bowls whose insides look like winter sky. Looked at singly, each piece is quiet. Stacked, they are a small argument about where the useful part of an object ends and the deliberate part begins.", "photoID": null }
+      ],
+      "placeIDs": ["place-pottery"]
+    },
+    {
+      "id": "story-tea",
+      "title": "The Last Sip",
+      "summary": "The last sip of a cup of matcha, and the quiet room that frames it.",
+      "publishedAt": "2027-03-14T09:00:00+09:00",
+      "minutes": 1,
+      "tags": ["tea", "ceremony", "quiet"],
+      "coverPhotoID": "photo-story-tea",
+      "body": [
+        { "position": 1, "text": "Across the bowl, three small leaves of green are suspended, and then they begin to sink. The host holds the cup at the base for a long moment before setting it down on the mat. She waits until the surface has settled.", "photoID": null },
+        { "position": 2, "text": "A tea sweet has already been eaten. It had the shape of a chrysanthemum and the colour of a winter persimmon, and it was gone in two bites, though the taste of bean paste stays on the tongue longer than you expect. The sweet is meant to prepare the mouth for what follows. In this case, what follows is bitter and faintly grassy, with a lingering warmth along the roof of the mouth.", "photoID": "photo-food-sweet" },
+        { "position": 3, "text": "In the room, no one is speaking. A kettle is on, somewhere to the left, giving off a sound that is almost but not quite boiling. Outside, two sparrows are moving on the gravel, and the wooden shoji picks up the shadow of a branch. Everything in the room is set up to make a very small cup of green water seem like the central event of the afternoon. After the last sip it very nearly is.", "photoID": null }
+      ],
+      "placeIDs": ["place-sweet"]
+    },
+    {
+      "id": "story-pond",
+      "title": "The Garden in Reverse",
+      "summary": "At the edge of a pond in Kenrokuen, where the reflection reads more easily than the garden itself.",
+      "publishedAt": "2027-02-28T09:00:00+09:00",
+      "minutes": 1,
+      "tags": ["garden", "kenrokuen", "reflection"],
+      "coverPhotoID": "photo-story-pond",
+      "body": [
+        { "position": 1, "text": "Pine branches hang over the water of a pond so still that it has become a second garden. The upside-down pines are a little crisper than the ones above, and the moss on the stones is more vivid when it is lying on its back. From certain places along the path, the reflected garden is easier to read than the actual one.", "photoID": null },
+        { "position": 2, "text": "Walk ten steps west and the picture breaks. A shoal of koi has moved beneath the surface, and the reflected pines wobble as if someone had nudged the frame. In a minute they settle, and the second garden is back; the same pines, the same stones, the same shelf of sky above the roofs, all now showing themselves in water the colour of dilute ink.", "photoID": "photo-garden-water" },
+        { "position": 3, "text": "A garden this old gets changed less by time than by weather and light. In winter, snow weighs on the pines and the posts under the branches do visible work. In summer, the tea house opens its screens and the shadow of a visitor crosses the paving at the pace of a slow thought. Today, late in the season, the garden is doing what it was made to do: very little, very well.", "photoID": null }
+      ],
+      "placeIDs": ["place-garden"]
+    }
+  ],
+
+  "itineraries": [
+    {
+      "id": "plan-a",
+      "title": "Tea and Latticework",
+      "summary": "A short walk through Higashi Chaya with a stop for sweets afterwards.",
+      "coverPhotoID": "photo-plan-a",
+      "stops": [
+        { "position": 1, "placeID": "place-street", "stayMinutes": 45, "nextMinutes": 15, "nextMode": "WALK" },
+        { "position": 2, "placeID": "place-sweet",  "stayMinutes": 30, "nextMinutes":  0, "nextMode": null }
+      ]
+    },
+    {
+      "id": "plan-b",
+      "title": "A Garden and Two Crafts",
+      "summary": "Half a day across Kenrokuen, gold leaf, and ceramics.",
+      "coverPhotoID": "photo-plan-b",
+      "stops": [
+        { "position": 1, "placeID": "place-garden",  "stayMinutes": 75, "nextMinutes": 20, "nextMode": "BUS"  },
+        { "position": 2, "placeID": "place-gold",    "stayMinutes": 45, "nextMinutes": 10, "nextMode": "WALK" },
+        { "position": 3, "placeID": "place-pottery", "stayMinutes": 30, "nextMinutes":  0, "nextMode": null   }
+      ]
+    }
+  ],
+
+  "home": {
+    "heroPlaceID": "place-garden",
+    "pickPlaceIDs": ["place-sweet", "place-gold", "place-street"],
+    "storyIDs": ["story-rain", "story-hands"],
+    "itineraryIDs": ["plan-a", "plan-b"]
+  }
+}

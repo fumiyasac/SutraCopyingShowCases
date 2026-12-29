@@ -19,7 +19,7 @@ help:
 	@echo "  build           xcodebuild on the SutraCopyingShowCases scheme"
 	@echo "  dev / seed / down / reset-db / test-api / graphql-codegen (P1+ backend)"
 
-verify-fast: check-english check-deps check-sdl
+verify-fast: check-english check-deps check-sdl check-content
 	@echo "L0 OK"
 
 check-english:
@@ -30,6 +30,9 @@ check-deps:
 
 check-sdl:
 	@scripts/check-sdl.sh
+
+check-content:
+	@scripts/check-content.sh
 
 build:
 	@mkdir -p $(DD)

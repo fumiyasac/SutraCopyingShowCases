@@ -1,59 +1,81 @@
 # STATE
 
-更新：2026-12-30 (JST) / branch `main` / HEAD `43e2ed0`
+更新：2026-12-30 (JST) / branch `main` / HEAD `b6e8c89`
 
 ## 現在のフェーズと次の1手
 
-**P0 完了。** 次は P1（契約と設計）。開始文は `docs/spec/KanazawaWalk-Master.md` §10 の
-P1 行を新しい会話で送る。
+**P1 ほぼ完了（Figma のみ未）。** 次は P2（Stories テスト駆動実装）。開始文は
+§10 の P2 行を新しい会話で送る。
 
-## 完了（P0）
+## 完了（P1）
 
-- `docs/spec/` に Master / Assets.md / Assets.json を配置。
-- ルート `.gitignore` 追加、`.DS_Store` の追跡停止。
-- §03 ベースラインの照合と記録、`docs/decisions.md` に D-01〜D-08 を転記。変更前
-  ビルド成功（`generic/platform=iOS Simulator`）。
-- Package.swift を tools 6.2 / `.iOS(.v26)` に。既存 target は `legacySwift`
-  (SwiftLanguageMode `.v5`) で据え置き。xcodeproj の
-  `IPHONEOS_DEPLOYMENT_TARGET` を 26.0 に、`TARGETED_DEVICE_FAMILY` を `"1"` に。
-- `AppDelegate` のグローバル外観設定を削除（D-08）。
-- TCA を 1.25..<2.0（trait `ComposableArchitecture2Deprecations`）、Apollo iOS を
-  2.0..<3.0 に。実解決 TCA 1.27.1 / Apollo 2.6.0。`GraphQLClient` と
-  `ApolloClientExtension` を削除、Apollo 2.x の到達を確認する `Placeholder.swift`
-  を追加。`App/apollo-ios-cli`（11 MB）を削除。`Package.resolved` を SwiftPM
-  標準位置（`iOSApplication/Package.resolved`）に集約。
-- ハーネス：`AGENTS.md` / `CLAUDE.md` / `.claude/settings.json` / 3 Subagent /
-  `scripts/hooks/*.sh` / `scripts/review-key.sh` / `scripts/check-english.sh` /
-  `scripts/check-deps.sh` / `Makefile` / `docs/traceability.md` / `docs/testing.md`。
-- H2 / H6 / H7 を実行・記録（`docs/testing.md`）。H1 / H3 / H4 / H5 は該当モジュール・
-  データの到来待ち（P1+）。
-- 共有 Scheme `KanazawaWalk-Fixture` / `KanazawaWalk-Live` を追加。それぞれ
-  Build / Test / Launch / Profile / Archive と launch args + env を保持。
-  Fixture scheme の `xcodebuild build` が iOS 26 Simulator SDK で成功。
+- `graphql/schema.graphqls`（§06 の SDL そのまま）と `scripts/check-sdl.sh`。
+- `fixtures/content.json`（10 スポット + 4 英語ストーリー + 2 プラン + home）。
+  `scripts/check-content.py` で参照整合・分類・event 時刻順・rain 漏れ・
+  ストーリー語数と `minutes = ceil(words/200)`・立ち寄りの最終 `nextMinutes=0` を
+  機械検査。`make verify-fast` に組み込み。
+- `Domain` モジュール（Foundation のみ、Swift 6）：型付き ID、Value 型、
+  Itinerary.totalMinutes、SearchTerm 正規化。7 テスト合格。
+- `DesignSystem` モジュール：KWColor（11 トークン、Light/Dark 動的）、
+  KWSpacing、KWAspect、KWImage、KWCoverImage / KWPhotoPlaceholder。
+  `KanazawaWalk.xcassets`（20 写真 + 2 バナー）を同梱。View 内に 16 進値なし。
+- `Clients` モジュール：`@DependencyClient ContentClient`。testValue は
+  unimplemented。`swift-dependencies` を直接依存に昇格。
+- `Fixtures` モジュール：`content.json` を 1 回ロードして Domain 型に resolve
+  した `FixtureContent.shared` と、`ContentClient.fixture`
+  （正規化 / publishedAt 降順 + ID 昇順 / first を 1..30 でクランプ /
+  `<storyID>|<epoch>` カーソル / ids=[] は 0 件）。7 テスト合格。
+- `GalleryFeature`（G01）と `PlaceFeature`（E03）：TCA 1.25+ の @Reducer /
+  @ObservableState / ViewAction / @CasePathable。写真拡大はオーバーレイで
+  実装（シートや fullScreenCover ではない）。`PlaceFeature` は Related stories
+  を `showsRelatedStories` フラグで制御（§04 規則 4）。TestStore 2 件合格。
+- `ExploreFeature`（E01 + E02 スキャフォルド）：NavigationStack の
+  StackState<Path.State>、hero → PlaceFeature、Sights バナー → CategoryList →
+  PlaceFeature。Picks・Stories/Itineraries バナーは P2 以降。
+- `AppFeature`：3 タブ TabView。Explore 以外は P2/P3 のプレースホルダー。
+  `SutraCopyingShowCases` App の起動点を `ContentView` → `AppView` に差し替え、
+  `prepareDependencies` で `.contentClient = .fixture`。
+- `docs/design.md`：Figma 未着手の事実とトークン・寸法・対応表の正本。
+- Build：`xcodebuild -scheme KanazawaWalk-Fixture ... -skipMacroValidation
+  build` 成功（iOS 26 Simulator SDK）。
+- Tests：`swift test` 合計 16 件合格（Domain 7 / Fixtures 7 / PlaceFeature 2）。
 
 ## 作業中（ファイルと残り）
 
-なし（P0 として）。
+- なし（P1 範囲として）。
 
 ## 不合格・未実行（理由、再開コマンド）
 
-- L1 の単体テスト：テスト target がまだ空（テストソース 0）。P1 で Reducer 用の
-  Swift Testing / TestStore を追加した時点で有効化。再開：`make verify`。
-- L2 UI、L3 Live：仕様通り P3 / P4 まで保留。
-- H1 / H3 / H4 / H5：該当モジュール・データ待ち。
+- **Figma 未着手**（人の確認待ち）。この CLI セッションに書き込み可能な Figma
+  MCP がないため、`docs/design.md` にトークン・寸法・対応表を残して納品は
+  **未完了**（spec §07 の指示通り）。P2 開始前に人がファイルを作成するか、
+  書き込み可能な MCP 付きセッションで実行する。
+- **実機 / Simulator 表示確認未実施**。再開：`xcodebuild test -scheme
+  KanazawaWalk-Fixture -destination 'platform=iOS Simulator,name=iPhone 17
+  Pro,OS=26.2'` か、Xcode で Fixture scheme を Run。
+- **スナップショットテスト未導入**（P2 で swift-snapshot-testing を追加）。
+- **ExploreFeature 単体の TestStore 未追加**。Place 側の遷移は
+  PlaceFeatureTests でカバー済み。
 
 ## 人の回答待ち
 
-- なし。
+- Figma ファイルを現在の `docs/design.md` の内容で起こす作業を引き受けるか、
+  書き込み可能な Figma MCP を用意するか。
 
 ## 次の担当者がはまりそうな点
 
-- 既存 target（AppFeature / Common / Extensions / Infrastructure）は Swift 5 言語
-  モード固定。新規モジュール追加時は `legacySwift` を付けない（Swift 6 既定）。
-- `scripts/hooks/before-stop.sh` は `origin/main` を基準にする。基準ブランチが
-  違う場合は `REVIEW_BASE` を環境変数で渡す。
-- 新規 Swift 文字列に日本語を入れると L0 で落ちる（`scripts/check-english.sh`）。
-  コメントは可。日本語が必要な user-facing 文字列は存在しない（アプリ文言は英語、
-  §04）。
-- 共有 Scheme の launch args / env（`-KanazawaFixture`, `KANAZAWA_FIXTURE`,
-  `KANAZAWA_LIVE`）を実際に読む側は P1 で Debug-only の起動処理として追加する。
+- `swift build` は macOS 向けにも走る。DesignSystem は `#if canImport(UIKit)`
+  で包んで macOS でスキップ、Reducer（Domain + TCA Action）は macOS でも
+  ビルドできるようガードを外してある。Feature View（SwiftUI の UIKit 側 API
+  を使うもの）だけ `#if canImport(UIKit)`。
+- TCA 1.25+ の @Reducer enum は、`(state:action:)` 引数が deprecate。
+  `@Reducer enum Path { ... }` を使い、必要な Equatable は
+  `extension Path.State: Equatable {}` のように明示する。
+- `PlaceCategory`：Objective-C ランタイムの `Category` typedef と衝突する
+  ため Swift 側は `PlaceCategory` に改名している。GraphQL enum 名は SDL では
+  `Category` のまま（マッピングは Infrastructure / gqlgen 側で行う）。
+- Fixture の JSON は `iOSApplication/Sources/Fixtures/Resources/content.json`
+  に **シンボリックリンク**（正本はリポジトリ直下 `fixtures/content.json`）。
+  バックエンドの seed と同じファイルを読む。
+- `xcodebuild` を CLI から回すとマクロ承認が通っていないため
+  `-skipMacroValidation` が必要。Xcode アプリを開けばマクロを信頼できる。

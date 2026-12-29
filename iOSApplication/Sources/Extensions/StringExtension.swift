@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 import Foundation
 import UIKit
 
@@ -12,3 +13,4 @@ public extension String {
         return size.width
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 import Foundation
 import UIKit
 
@@ -16,3 +17,4 @@ public extension UIColor {
         self.init(red: r, green: g, blue: b, alpha: alpha)
     }
 }
+#endif

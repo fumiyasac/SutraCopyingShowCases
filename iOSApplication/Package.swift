@@ -1,13 +1,16 @@
-// swift-tools-version: 5.9
-// The swift-tools-version declares the minimum version of Swift required to build this package.
+// swift-tools-version: 6.2
+// Tools 6.2 is required for .iOS(.v26). Existing targets keep swiftLanguageModes = [.v5]
+// per D-04; new modules opt into .v6 when added.
 
 import PackageDescription
 
-// TODO: Package構成を考える必要がある。
+// Legacy modules keep the Swift 5 language mode (D-04). New modules, when added,
+// should omit this setting so they default to Swift 6.
+let legacySwift: [SwiftSetting] = [.swiftLanguageMode(.v5)]
 
 let package = Package(
     name: "iOSApplication",
-    platforms: [.iOS(.v17)],
+    platforms: [.iOS(.v26)],
     products: [
         .library(name: "AppFeature", targets: ["AppFeature"]),
         .library(name: "Common", targets: ["Common"]),
@@ -21,14 +24,15 @@ let package = Package(
         .package(url: "https://github.com/SDWebImage/SDWebImage", from: "5.21.0"),
     ],
     targets: [
-        .target(name: "AppFeature"),
-        .target(name: "Common"),
-        .target(name: "Extensions"),
-        .target(name: "Infrastructure",
-                dependencies: [
-                    .product(name: "Apollo", package: "apollo-ios"),
-                ]
+        .target(name: "AppFeature", swiftSettings: legacySwift),
+        .target(name: "Common", swiftSettings: legacySwift),
+        .target(name: "Extensions", swiftSettings: legacySwift),
+        .target(
+            name: "Infrastructure",
+            dependencies: [
+                .product(name: "Apollo", package: "apollo-ios"),
+            ],
+            swiftSettings: legacySwift
         ),
-//        .target(name: "Domain")
     ]
 )

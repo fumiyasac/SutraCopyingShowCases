@@ -1,0 +1,34 @@
+# macOS
+.DS_Store
+._*
+
+# Xcode / SwiftPM
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+.swiftpm/configuration/registries.json
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+.build/
+Packages/
+
+# Harness artifacts (logs, xcresults, review notes)
+artifacts/
+
+# Local notes
+Memo/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.p8
+
+# Editors
+.vscode/
+.idea/
+
+# Go (future backend)
+backend/bin/
+*.test
+*.out

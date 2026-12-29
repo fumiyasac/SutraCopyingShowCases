@@ -17,6 +17,7 @@ let package = Package(
         .library(name: "Extensions", targets: ["Extensions"]),
         .library(name: "Infrastructure", targets: ["Infrastructure"]),
         .library(name: "Domain", targets: ["Domain"]),
+        .library(name: "DesignSystem", targets: ["DesignSystem"]),
     ],
     dependencies: [
         // TCA 1.25+ (D-02). The ComposableArchitecture2Deprecations trait surfaces
@@ -46,5 +47,13 @@ let package = Package(
         // Kanazawa Walk core domain. Foundation-only, Swift 6 mode (D-04).
         .target(name: "Domain"),
         .testTarget(name: "DomainTests", dependencies: ["Domain"]),
+
+        // Tokens, typography, aspect ratios, and the single Asset Catalog that
+        // owns all photograph resources. New target — no legacy deps (D-07).
+        .target(
+            name: "DesignSystem",
+            dependencies: ["Domain"],
+            resources: [.process("Resources")]
+        ),
     ]
 )

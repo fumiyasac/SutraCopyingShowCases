@@ -1,0 +1,78 @@
+"RFC 3339, always with an offset"
+scalar DateTime
+
+enum Category { FOOD SHOPPING SIGHTS STAYS EVENTS }
+enum TravelMode { WALK BUS }
+
+type Photo { id: ID!, assetKey: String!, alt: String!, caption: String }
+
+type Place {
+  id: ID!
+  category: Category!
+  title: String!
+  area: String!
+  summary: String!
+  notes: String
+  "True for fictional venues and events"
+  isSample: Boolean!
+  "Ordered. The first photo is the cover"
+  photos: [Photo!]!
+  "Events only"
+  startsAt: DateTime
+  "Events only"
+  endsAt: DateTime
+  relatedStories: [Story!]!
+}
+
+type Paragraph { position: Int!, text: String!, photo: Photo }
+
+type Story {
+  id: ID!
+  title: String!
+  summary: String!
+  publishedAt: DateTime!
+  minutes: Int!
+  tags: [String!]!
+  cover: Photo!
+  body: [Paragraph!]!
+  places: [Place!]!
+}
+
+type Stop {
+  position: Int!
+  place: Place!
+  stayMinutes: Int!
+  "0 on the last stop"
+  nextMinutes: Int!
+  "Null on the last stop"
+  nextMode: TravelMode
+}
+
+type Itinerary {
+  id: ID!
+  title: String!
+  summary: String!
+  cover: Photo!
+  "Calculated from stops, never stored"
+  totalMinutes: Int!
+  stops: [Stop!]!
+}
+
+type Home {
+  hero: Place!
+  picks: [Place!]!
+  stories: [Story!]!
+  itineraries: [Itinerary!]!
+}
+
+type StoryPage { items: [Story!]!, nextCursor: String }
+
+type Query {
+  home: Home!
+  places(category: Category!): [Place!]!
+  place(id: ID!): Place
+  stories(query: String, ids: [ID!], first: Int! = 10, after: String): StoryPage!
+  story(id: ID!): Story
+  itineraries: [Itinerary!]!
+  itinerary(id: ID!): Itinerary
+}

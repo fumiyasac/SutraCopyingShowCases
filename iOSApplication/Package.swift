@@ -19,8 +19,16 @@ let package = Package(
 //        .library(name: "Domain", targets: ["Domain"])
     ],
     dependencies: [
-        .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.18.0"),
-        .package(url: "https://github.com/apollographql/apollo-ios", from: "1.19.0"),
+        // TCA 1.25+ (D-02). The ComposableArchitecture2Deprecations trait surfaces
+        // pre-1.25 navigation/onChange forms as deprecation warnings so we migrate
+        // the 1.x -> 2.x syntax bump one module at a time.
+        .package(
+            url: "https://github.com/pointfreeco/swift-composable-architecture",
+            "1.25.0" ..< "2.0.0",
+            traits: ["ComposableArchitecture2Deprecations"]
+        ),
+        // Apollo iOS 2.x (D-03). Native async/await; no operations to port yet.
+        .package(url: "https://github.com/apollographql/apollo-ios", "2.0.0" ..< "3.0.0"),
         .package(url: "https://github.com/SDWebImage/SDWebImage", from: "5.21.0"),
     ],
     targets: [

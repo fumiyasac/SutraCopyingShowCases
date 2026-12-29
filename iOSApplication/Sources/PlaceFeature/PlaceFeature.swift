@@ -42,14 +42,14 @@ public struct PlaceFeature: Sendable {
     }
 
     @CasePathable
-    public enum Action: ViewAction {
+    public enum Action: ViewAction, Equatable {
         case view(View)
         case placeResponse(Result<Place?, EquatableError>)
         case gallery(GalleryFeature.Action)
         case delegate(Delegate)
 
         @CasePathable
-        public enum View {
+        public enum View: Equatable {
             case task
             case tryAgainTapped
             case photoTapped(index: Int)

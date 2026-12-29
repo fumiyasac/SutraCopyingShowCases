@@ -28,12 +28,12 @@ public struct GalleryFeature: Sendable {
     }
 
     @CasePathable
-    public enum Action: ViewAction {
+    public enum Action: ViewAction, Equatable {
         case view(View)
         case delegate(Delegate)
 
         @CasePathable
-        public enum View {
+        public enum View: Equatable {
             case closeButtonTapped
             case indexChanged(Int)
         }

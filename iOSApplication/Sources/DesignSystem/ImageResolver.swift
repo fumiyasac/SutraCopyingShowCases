@@ -4,7 +4,7 @@ import Domain
 
 public enum KWImage {
     /// Returns a bundle-local Image for an asset key, or a paper-colored
-    /// placeholder when the asset is missing (spec §04 "画像がない").
+    /// placeholder when the asset is missing (spec §04 missing-image rule).
     public static func named(_ assetKey: String) -> Image {
         if UIImage(named: assetKey, in: .module, with: nil) != nil {
             return Image(assetKey, bundle: .module)

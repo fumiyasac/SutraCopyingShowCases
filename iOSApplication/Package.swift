@@ -22,6 +22,7 @@ let package = Package(
         .library(name: "Fixtures", targets: ["Fixtures"]),
         .library(name: "GalleryFeature", targets: ["GalleryFeature"]),
         .library(name: "PlaceFeature", targets: ["PlaceFeature"]),
+        .library(name: "ExploreFeature", targets: ["ExploreFeature"]),
     ],
     dependencies: [
         // TCA 1.25+ (D-02). The ComposableArchitecture2Deprecations trait surfaces
@@ -40,7 +41,15 @@ let package = Package(
         .package(url: "https://github.com/SDWebImage/SDWebImage", from: "5.21.0"),
     ],
     targets: [
-        .target(name: "AppFeature", swiftSettings: legacySwift),
+        .target(
+            name: "AppFeature",
+            dependencies: [
+                "Clients", "Domain", "DesignSystem", "ExploreFeature",
+                "PlaceFeature", "Fixtures",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ],
+            swiftSettings: legacySwift
+        ),
         .target(name: "Common", swiftSettings: legacySwift),
         .target(name: "Extensions", swiftSettings: legacySwift),
         .target(
@@ -106,6 +115,17 @@ let package = Package(
         .testTarget(
             name: "PlaceFeatureTests",
             dependencies: ["PlaceFeature", "Fixtures", "Clients", "Domain",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
+        ),
+
+        // E01 + E02. Cross-tab navigation stays in AppFeature; ExploreFeature
+        // owns its own NavigationStack to E02 (category) and E03 (place) on
+        // the Explore tab.
+        .target(
+            name: "ExploreFeature",
+            dependencies: [
+                "Clients", "Domain", "DesignSystem", "PlaceFeature",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
             ]
         ),

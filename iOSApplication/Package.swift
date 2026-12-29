@@ -82,6 +82,7 @@ let package = Package(
                 .product(name: "DependenciesMacros", package: "swift-dependencies"),
             ]
         ),
+        .testTarget(name: "ClientsTests", dependencies: ["Clients", "Domain"]),
 
         // Fixture implementation reading the bundled content.json (symlinked
         // to the single source at repo root: fixtures/content.json).

@@ -1,6 +1,6 @@
 import Foundation
 
-public enum Category: String, Sendable, Codable, CaseIterable, Hashable {
+public enum PlaceCategory: String, Sendable, Codable, CaseIterable, Hashable {
     case food = "FOOD"
     case shopping = "SHOPPING"
     case sights = "SIGHTS"
@@ -46,7 +46,7 @@ public struct Photo: Sendable, Hashable, Identifiable, Codable {
 
 public struct Place: Sendable, Hashable, Identifiable, Codable {
     public let id: PlaceID
-    public let category: Category
+    public let category: PlaceCategory
     public let title: String
     public let area: String
     public let summary: String
@@ -59,7 +59,7 @@ public struct Place: Sendable, Hashable, Identifiable, Codable {
 
     public init(
         id: PlaceID,
-        category: Category,
+        category: PlaceCategory,
         title: String,
         area: String,
         summary: String,

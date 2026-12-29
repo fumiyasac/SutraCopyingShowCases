@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 import SwiftUI
 import UIKit
 import Domain
@@ -43,8 +44,8 @@ public enum KWColor {
     public static let categoryStays    = dynamic(light: 0xF8E8A8, dark: 0x454020)
     public static let categoryEvents   = dynamic(light: 0xF2C4BE, dark: 0x4B2F2B)
 
-    /// Category tint for a face. Content on top must stay `ink`.
-    public static func tile(for category: Category) -> Color {
+    /// PlaceCategory tint for a face. Content on top must stay `ink`.
+    public static func tile(for category: PlaceCategory) -> Color {
         switch category {
         case .food:     categoryFood
         case .shopping: categoryShopping
@@ -71,3 +72,4 @@ private extension UIColor {
         self.init(red: r, green: g, blue: b, alpha: 1.0)
     }
 }
+#endif

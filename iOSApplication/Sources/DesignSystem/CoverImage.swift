@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 import SwiftUI
 import Domain
 
@@ -30,3 +31,4 @@ public struct KWCoverImage: View {
         .accessibilityHidden(photo == nil)
     }
 }
+#endif

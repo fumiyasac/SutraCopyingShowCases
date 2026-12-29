@@ -18,6 +18,8 @@ let package = Package(
         .library(name: "Infrastructure", targets: ["Infrastructure"]),
         .library(name: "Domain", targets: ["Domain"]),
         .library(name: "DesignSystem", targets: ["DesignSystem"]),
+        .library(name: "Clients", targets: ["Clients"]),
+        .library(name: "Fixtures", targets: ["Fixtures"]),
     ],
     dependencies: [
         // TCA 1.25+ (D-02). The ComposableArchitecture2Deprecations trait surfaces
@@ -30,6 +32,9 @@ let package = Package(
         ),
         // Apollo iOS 2.x (D-03). Native async/await; no operations to port yet.
         .package(url: "https://github.com/apollographql/apollo-ios", "2.0.0" ..< "3.0.0"),
+        // Point-Free Dependencies — direct dep so Clients can use
+        // @DependencyClient outside TCA (spec §05).
+        .package(url: "https://github.com/pointfreeco/swift-dependencies", from: "1.9.0"),
         .package(url: "https://github.com/SDWebImage/SDWebImage", from: "5.21.0"),
     ],
     targets: [
@@ -54,6 +59,29 @@ let package = Package(
             name: "DesignSystem",
             dependencies: ["Domain"],
             resources: [.process("Resources")]
+        ),
+
+        // Async contracts that Features depend on. Point-Free Dependencies
+        // (not TCA) per spec §05.
+        .target(
+            name: "Clients",
+            dependencies: [
+                "Domain",
+                .product(name: "Dependencies", package: "swift-dependencies"),
+                .product(name: "DependenciesMacros", package: "swift-dependencies"),
+            ]
+        ),
+
+        // Fixture implementation reading the bundled content.json (symlinked
+        // to the single source at repo root: fixtures/content.json).
+        .target(
+            name: "Fixtures",
+            dependencies: ["Clients", "Domain"],
+            resources: [.process("Resources")]
+        ),
+        .testTarget(
+            name: "FixturesTests",
+            dependencies: ["Fixtures", "Clients", "Domain"]
         ),
     ]
 )

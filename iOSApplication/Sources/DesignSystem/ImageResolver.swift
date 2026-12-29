@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 import SwiftUI
 import Domain
 
@@ -38,3 +39,4 @@ public struct KWPhotoPlaceholder: View {
         .accessibilityHidden(true)
     }
 }
+#endif

@@ -1,0 +1,282 @@
+[
+  {
+    "assetKey": "garden-pond",
+    "filename": "garden-pond.jpg",
+    "use": "E01・E03 / place-garden",
+    "ratio": "4:3",
+    "alt": "A stone bridge crosses a still pond beneath green pines.",
+    "focus": [
+      0.51,
+      0.71
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "garden-pine",
+    "filename": "garden-pine.jpg",
+    "use": "G01 / place-garden",
+    "ratio": "3:2",
+    "alt": "A wooden support rests beneath a spreading pine branch.",
+    "focus": [
+      0.54,
+      0.4
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "garden-water",
+    "filename": "garden-water.jpg",
+    "use": "G01 / place-garden",
+    "ratio": "3:2",
+    "alt": "A maple leaf floats among ripples on the pond.",
+    "focus": [
+      0.48,
+      0.48
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "tea-street",
+    "filename": "tea-street.jpg",
+    "use": "E02 / place-street",
+    "ratio": "3:2",
+    "alt": "Wooden lattice façades line a quiet stone street.",
+    "focus": [
+      0.65,
+      0.51
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "food-bowl",
+    "filename": "food-bowl.jpg",
+    "use": "E02 / place-bowl",
+    "ratio": "3:2",
+    "alt": "Slices of fish and scallions cover a bowl of rice.",
+    "focus": [
+      0.5,
+      0.48
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "food-sweet",
+    "filename": "food-sweet.jpg",
+    "use": "E02 / place-sweet",
+    "ratio": "3:2",
+    "alt": "A flower-shaped sweet sits beside a wooden pick.",
+    "focus": [
+      0.46,
+      0.53
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "shop-gold",
+    "filename": "shop-gold.jpg",
+    "use": "E02 / place-gold",
+    "ratio": "3:2",
+    "alt": "A thin sheet of gold leaf curls above a lacquer tray.",
+    "focus": [
+      0.52,
+      0.54
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "shop-pottery",
+    "filename": "shop-pottery.jpg",
+    "use": "E02 / place-pottery",
+    "ratio": "3:2",
+    "alt": "Painted porcelain dishes sit on a wooden shelf.",
+    "focus": [
+      0.43,
+      0.6
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "stay-townhouse",
+    "filename": "stay-townhouse.jpg",
+    "use": "E02 / place-townhouse",
+    "ratio": "3:2",
+    "alt": "A low table faces a small courtyard through open screens.",
+    "focus": [
+      0.55,
+      0.57
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "stay-modern",
+    "filename": "stay-modern.jpg",
+    "use": "E02 / place-modern",
+    "ratio": "3:2",
+    "alt": "A paper lamp hangs beside a neatly made bed.",
+    "focus": [
+      0.5,
+      0.55
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "event-lights",
+    "filename": "event-lights.jpg",
+    "use": "E02 / place-lights",
+    "ratio": "3:2",
+    "alt": "Warm paper lights reflect in a dark canal.",
+    "focus": [
+      0.42,
+      0.54
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "event-craft",
+    "filename": "event-craft.jpg",
+    "use": "E02 / place-fair",
+    "ratio": "3:2",
+    "alt": "Ceramics and folded cloth are arranged beneath a canvas awning.",
+    "focus": [
+      0.41,
+      0.66
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "story-rain",
+    "filename": "story-rain.jpg",
+    "use": "S01 / story-rain · After the Rain",
+    "ratio": "3:2",
+    "alt": "A dry strip of stone runs beside rain-darkened paving.",
+    "focus": [
+      0.57,
+      0.65
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "story-tea",
+    "filename": "story-tea.jpg",
+    "use": "S01 / story-tea · The Last Sip",
+    "ratio": "3:2",
+    "alt": "A little green tea remains in a handmade bowl.",
+    "focus": [
+      0.47,
+      0.52
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "story-hands",
+    "filename": "story-hands.jpg",
+    "use": "S01 / story-hands · The Edge of a Plate",
+    "ratio": "3:2",
+    "alt": "A fine brush lies beside a partly painted plate.",
+    "focus": [
+      0.42,
+      0.5
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "story-pond",
+    "filename": "story-pond.jpg",
+    "use": "S01 / story-pond · The Garden in Reverse",
+    "ratio": "3:2",
+    "alt": "Pine branches appear upside down in the water.",
+    "focus": [
+      0.5,
+      0.48
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "plan-a",
+    "filename": "plan-a.jpg",
+    "use": "I01 / plan-a · Tea and Latticework",
+    "ratio": "16:9",
+    "alt": "A tea bowl stands by a lattice window overlooking a lane.",
+    "focus": [
+      0.72,
+      0.6
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "plan-b",
+    "filename": "plan-b.jpg",
+    "use": "I01 / plan-b · A Garden and Two Crafts",
+    "ratio": "16:9",
+    "alt": "A painted dish and gold leaf sit by a garden window.",
+    "focus": [
+      0.52,
+      0.6
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "banner-stories",
+    "filename": "banner-stories.jpg",
+    "use": "E01 / Stories",
+    "ratio": "2:1",
+    "alt": "An indigo notebook lies beside a garden window.",
+    "focus": [
+      0.72,
+      0.74
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  },
+  {
+    "assetKey": "banner-plans",
+    "filename": "banner-plans.jpg",
+    "use": "E01 / Itineraries",
+    "ratio": "2:1",
+    "alt": "A curved path leads to a wooden garden gate.",
+    "focus": [
+      0.75,
+      0.42
+    ],
+    "date": "2026-12-29",
+    "version": "v1",
+    "verifiedLocation": false
+  }
+]

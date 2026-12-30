@@ -24,6 +24,7 @@ let package = Package(
         .library(name: "PlaceFeature", targets: ["PlaceFeature"]),
         .library(name: "ExploreFeature", targets: ["ExploreFeature"]),
         .library(name: "StoriesFeature", targets: ["StoriesFeature"]),
+        .library(name: "ItinerariesFeature", targets: ["ItinerariesFeature"]),
     ],
     dependencies: [
         // TCA 1.25+ (D-02). The ComposableArchitecture2Deprecations trait surfaces
@@ -145,6 +146,23 @@ let package = Package(
             name: "StoriesFeatureTests",
             dependencies: [
                 "StoriesFeature", "Fixtures", "Clients", "Domain",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
+        ),
+
+        // I01 + I02. Owns a Path with two kinds of pushes: itinerary detail
+        // and place detail (reusing PlaceFeature with showsRelatedStories=false).
+        .target(
+            name: "ItinerariesFeature",
+            dependencies: [
+                "Clients", "Domain", "DesignSystem", "PlaceFeature",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
+        ),
+        .testTarget(
+            name: "ItinerariesFeatureTests",
+            dependencies: [
+                "ItinerariesFeature", "Fixtures", "Clients", "Domain",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
             ]
         ),

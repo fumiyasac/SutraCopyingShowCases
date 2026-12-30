@@ -6,12 +6,37 @@ import Foundation
 public extension ContentClient {
     /// Pure-fixture implementation. Reads the bundled `content.json` and
     /// serves it without touching the network.
-    static let fixture: ContentClient = {
+    ///
+    /// `now` controls which events are considered live: those with
+    /// `endsAt <= now` are filtered out of `home` picks and
+    /// `places(category: .events)`, but are still returned by `place(id:)`
+    /// so the detail view can show "This event has ended." (spec §06).
+    /// The default uses the fixture's pinned clock
+    /// (2027-04-10T10:00:00+09:00).
+    static func fixture(now: Date = FixtureContent.shared.now) -> ContentClient {
         let bundle = FixtureContent.shared
+
+        let home = Home(
+            hero: bundle.home.hero,
+            picks: bundle.home.picks.filter { !$0.hasEnded(at: now) },
+            stories: bundle.home.stories,
+            itineraries: bundle.home.itineraries
+        )
+
         return ContentClient(
-            home: { bundle.home },
+            home: { home },
             places: { category in
-                bundle.places.filter { $0.category == category }
+                var items = bundle.places.filter { $0.category == category }
+                if category == .events {
+                    items = items.filter { !$0.hasEnded(at: now) }
+                    items.sort { lhs, rhs in
+                        if let a = lhs.startsAt, let b = rhs.startsAt, a != b {
+                            return a < b
+                        }
+                        return lhs.id.rawValue < rhs.id.rawValue
+                    }
+                }
+                return items
             },
             place: { id in bundle.placesByID[id] },
             stories: { req in
@@ -64,7 +89,11 @@ public extension ContentClient {
             },
             itinerary: { id in bundle.itinerariesByID[id] }
         )
-    }()
+    }
+
+    /// Default fixture using the pinned fixture `now`. Keeps existing call
+    /// sites (`.fixture`) working.
+    static var fixture: ContentClient { fixture(now: FixtureContent.shared.now) }
 }
 
 private extension Story {

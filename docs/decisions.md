@@ -93,3 +93,43 @@ helpers in `AppDelegate`.
 - Pre-change build (`iPhone Simulator, generic`) of scheme `SutraCopyingShowCases`
   succeeded against the Swift-tools-5.9 / `.iOS(.v17)` package. Log kept locally in
   `artifacts/baseline/build-before.txt`.
+
+## D-new 1 — gqlparser executor, not gqlgen (backend)
+
+**Decision.** The Go backend parses and executes the SDL with
+`vektah/gqlparser/v2` plus hand-written resolvers rather than generating code
+with gqlgen.
+
+**Reason.** The SDL in `graphql/schema.graphqls` is the single contract shared
+with the iOS Apollo codegen. gqlgen would add a second code-generation step
+(and a second set of generated files to review). The hand-rolled executor is
+small enough to audit directly and keeps the "SDL = contract" invariant.
+
+**Revert.** Add `backend/gqlgen.yml`, generate into `backend/internal/graph/
+generated/`, and swap the executor in `backend/cmd/api/main.go` to the
+generated server.
+
+## D-new 2 — DB_PORT 3316 default, API 4001
+
+**Decision.** `.env.example` defaults MySQL's host-side port to **3316** and
+the API port to **4001**. Both are overridable.
+
+**Reason.** 3306 / 3307 commonly collide with other local MySQL instances on
+contributors' machines. 4000 collides with common dev-server defaults. The
+iOS `KanazawaWalk-Live` scheme pins
+`KANAZAWA_API_URL=http://localhost:4001/graphql` so the handoff is one
+command away from a working E2E.
+
+**Revert.** Overwrite the env var in `.env` or in the scheme.
+
+## D-new 3 — `make test-api` runs inside Docker
+
+**Decision.** `make test-api` builds a short-lived test image, starts a
+scratch MySQL service, and executes `go test ./...` inside the container.
+Hosts do not need Go installed.
+
+**Reason.** Removes the "please install Go 1.23" step from the handoff and
+makes the test matrix on CI identical to the one contributors see locally.
+
+**Revert.** Add a `test-api-host` target that runs `go test` on the host and
+point CI at it; keep the Docker target for reproducibility.

@@ -45,8 +45,11 @@ verify: verify-fast build
 	@echo "L1: unit tests deferred until test target is wired in P0/P1"
 
 verify-ui:
-	@echo "L2 verify-ui: deferred to P3 (requires Fixture scheme + XCUITest)"
-	@exit 0
+	@cd iOSApplication && xcodebuild test -scheme iOSApplication-Package \
+	    -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.2' \
+	    -skipMacroValidation \
+	    -only-testing:SnapshotTests \
+	    | tail -3
 
 verify-live:
 	@echo "L3 verify-live: deferred to P4 (requires Docker + Simulator together)"

@@ -1,5 +1,5 @@
 {
-  "originHash" : "a09332be5bb06292f89c62d65215aa1ca8800afae9f096eac185aaba60474685",
+  "originHash" : "5e25971aae7793e87764ae04af6a36ceff5f09939230d86950c7edafe5891d32",
   "pins" : [
     {
       "identity" : "apollo-ios",
@@ -134,6 +134,15 @@
       "state" : {
         "revision" : "3552faf8a6c18ce896ec5a72bd8c34755f0f03e0",
         "version" : "2.10.1"
+      }
+    },
+    {
+      "identity" : "swift-snapshot-testing",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/pointfreeco/swift-snapshot-testing",
+      "state" : {
+        "revision" : "1488390b0735e726564b948bf08b384398bdab5c",
+        "version" : "1.19.7"
       }
     },
     {

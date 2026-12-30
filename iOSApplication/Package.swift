@@ -44,6 +44,8 @@ let package = Package(
         // Apollo codegen writes a nested SPM package of generated types.
         // Rebuild with `make graphql-codegen` whenever SDL or operations move.
         .package(path: "Sources/GraphQLAPI"),
+        // Snapshot testing for T08 visual baselines. Used by SnapshotTests only.
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.17.0"),
     ],
     targets: [
         .target(
@@ -158,6 +160,17 @@ let package = Package(
             dependencies: [
                 "ExploreFeature", "Fixtures", "Clients", "Domain",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
+        ),
+
+        // T08 visual regression. SnapshotTesting renders SwiftUI views to
+        // PNG and diffs against committed baselines under __Snapshots__/.
+        .testTarget(
+            name: "SnapshotTests",
+            dependencies: [
+                "ExploreFeature", "Fixtures", "Clients", "Domain", "DesignSystem",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),
 

@@ -25,8 +25,13 @@ public extension ContentClient {
     ) -> ContentClient {
         let apollo = Self.makeApolloClient(endpoint: endpoint, headers: headers)
         let mapper = LiveMapper()
+        return Self.liveContentClient(apollo: apollo, mapper: mapper)
+    }
+}
 
-        return ContentClient(
+extension ContentClient {
+    static func liveContentClient(apollo: ApolloClient, mapper: LiveMapper) -> ContentClient {
+        ContentClient(
             home: {
                 let data = try await Self.run(apollo: apollo, query: HomeQuery())
                 return try mapper.home(data.home)
@@ -84,9 +89,13 @@ public extension ContentClient {
 // MARK: - Transport
 
 extension ContentClient {
-    static func makeApolloClient(endpoint: URL, headers: [String: String]) -> ApolloClient {
+    static func makeApolloClient(
+        endpoint: URL,
+        headers: [String: String],
+        sessionConfiguration: URLSessionConfiguration = .default
+    ) -> ApolloClient {
         let store = ApolloStore(cache: InMemoryNormalizedCache())
-        let urlSession = URLSession(configuration: .default)
+        let urlSession = URLSession(configuration: sessionConfiguration)
         let transport = RequestChainNetworkTransport(
             urlSession: urlSession,
             interceptorProvider: DefaultInterceptorProvider.shared,
@@ -95,6 +104,22 @@ extension ContentClient {
             additionalHeaders: headers
         )
         return ApolloClient(networkTransport: transport, store: store)
+    }
+
+    /// Test-only entry point: exposes the URLSessionConfiguration so tests
+    /// can inject a stubbed URLProtocol.
+    public static func liveForTests(
+        endpoint: URL,
+        headers: [String: String] = [:],
+        urlSessionConfiguration: URLSessionConfiguration
+    ) -> ContentClient {
+        let apollo = makeApolloClient(
+            endpoint: endpoint,
+            headers: headers,
+            sessionConfiguration: urlSessionConfiguration
+        )
+        let mapper = LiveMapper()
+        return liveContentClient(apollo: apollo, mapper: mapper)
     }
 
     /// Runs a single-response query and returns the data payload. Errors

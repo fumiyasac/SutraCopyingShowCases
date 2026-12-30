@@ -73,6 +73,15 @@ let package = Package(
             ],
             swiftSettings: legacySwift
         ),
+        .testTarget(
+            name: "InfrastructureTests",
+            dependencies: [
+                "Infrastructure", "Fixtures", "Clients", "Domain",
+                .product(name: "Apollo", package: "apollo-ios"),
+                .product(name: "ApolloAPI", package: "apollo-ios"),
+                .product(name: "GraphQLAPI", package: "GraphQLAPI"),
+            ]
+        ),
 
         // Kanazawa Walk core domain. Foundation-only, Swift 6 mode (D-04).
         .target(name: "Domain"),

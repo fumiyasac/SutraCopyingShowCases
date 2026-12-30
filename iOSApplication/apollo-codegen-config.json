@@ -1,0 +1,34 @@
+{
+  "schemaNamespace": "GraphQLAPI",
+  "input": {
+    "operationSearchPaths": [
+      "../graphql/operations/**/*.graphql"
+    ],
+    "schemaSearchPaths": [
+      "../graphql/schema.graphqls"
+    ]
+  },
+  "output": {
+    "testMocks": { "none": {} },
+    "schemaTypes": {
+      "path": "./Sources/GraphQLAPI",
+      "moduleType": {
+        "swiftPackage": {
+          "apolloSDKDependency": {
+            "sdkVersion": { "default": {} }
+          }
+        }
+      }
+    },
+    "operations": {
+      "inSchemaModule": {}
+    }
+  },
+  "options": {
+    "deprecatedEnumCases": "exclude",
+    "schemaDocumentation": "include",
+    "selectionSetInitializers": { "localCacheMutations": true },
+    "operationDocumentFormat": ["definition"],
+    "warningsOnDeprecatedUsage": "include"
+  }
+}

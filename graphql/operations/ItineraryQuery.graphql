@@ -1,0 +1,3 @@
+query ItineraryQuery($id: ID!) {
+  itinerary(id: $id) { ...ItineraryFull }
+}

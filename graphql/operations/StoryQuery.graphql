@@ -1,0 +1,3 @@
+query StoryQuery($id: ID!) {
+  story(id: $id) { ...StoryFull }
+}

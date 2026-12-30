@@ -1,0 +1,3 @@
+query PlacesQuery($category: Category!) {
+  places(category: $category) { ...PlaceSlim }
+}

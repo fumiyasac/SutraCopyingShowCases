@@ -1,0 +1,6 @@
+query StoriesQuery($query: String, $ids: [ID!], $first: Int!, $after: String) {
+  stories(query: $query, ids: $ids, first: $first, after: $after) {
+    items { ...StorySlim }
+    nextCursor
+  }
+}

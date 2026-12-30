@@ -1,0 +1,8 @@
+query HomeQuery {
+  home {
+    hero { ...PlaceSlim }
+    picks { ...PlaceSlim }
+    stories { ...StorySlim }
+    itineraries { ...ItinerarySlim }
+  }
+}

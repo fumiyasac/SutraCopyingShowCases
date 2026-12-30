@@ -34,13 +34,13 @@ captured. See `docs/handoff-screens/`.
 | T03 | `FavoritesClientTests.*` (6) | ✅ | P2. |
 | T04 (5 categories) | `ExploreFeatureT04Tests.eachCategoryLoadsOnlyItsOwnPlaces` | ✅ | P3. |
 | T04 (garden gallery) | `PlaceFeatureTests.gardenLoadsThenGalleryOpensAndClosesOnLastIndex` | ✅ | P1. |
-| T04 (Reduce Motion) | — | 🕒 | GalleryFeature does not yet swap to cross-fade when Reduce Motion is on. |
+| T04 (Reduce Motion) | code path in `GalleryView` | ✅ | P5. `@Environment(\.accessibilityReduceMotion)` branches to a cross-fade pager with Prev / Next buttons. Index state transitions unchanged, so the gallery close-to-third-photo contract from PlaceFeatureTests still holds. |
 | T05 | `ItinerariesFeatureT05Tests.*` (2) | ✅ | P3. |
 | T06 | `FixturePaginationT06Tests.*` (11), `FixtureContentClientTests` (2) | ✅ | P2. |
 | T07 | Manual: `make dev` + Live scheme on Simulator | ✅ | 2026-12-31. `make dev` brought up MySQL 8.4.6 + migrate + seed + api on :4001. `/healthz → {"status":"ok"}`. HomeQuery returned the expected hero (place-garden) / picks / stories / itineraries. StoriesQuery with `query:"rain"` returned only `story-rain`. The KanazawaWalk-Live-built app installed on iPhone 17 Pro iOS 26.2 rendered the Explore tab identically to Fixture; API access log showed the two POST /graphql requests. Screenshots in `docs/handoff-screens/`. |
 | T06 (API side) | `backend/internal/graph TestT06_StoriesPagingAndIntersection` | ✅ (per lane B agent report) | Verified inside the Docker test container as part of `make test-api`. |
 | T09 (API side) | `backend/internal/graph TestT09_EventFilteringByAppNow` | ✅ (per lane B agent report) | Same source. |
-| T08 | `CrossTabDelegateTests.*` (2), `check-english.sh`, `KWImage.exists` branch | ✅ (partial) | P3. VoiceOver / Dynamic Type max / Dark / Japanese locale still 🕒 (device-level). |
+| T08 | `CrossTabDelegateTests.*` (2), `check-english.sh`, `KWImage.exists` branch, `ExploreSnapshotTests.*` (3) | ✅ (automated for Explore; VoiceOver / ja_JP still manual) | P3 + P5. English-only copy, tab-cross, card vs save-button separable, Explore Light / Dark / xxxLarge via snapshot (`make verify-ui`). Pending: VoiceOver assertions and Japanese-locale device check. Extend snapshot pattern to remaining screens as time permits. |
 | T09 | `FixtureClockT09Tests.*` (3) | ✅ | P3. |
 | T10 | `LiveParityT10Tests.*` (3) | ✅ (fixture-shaped JSON) | P4. URLProtocol-stubbed Apollo transport produces the same IDs / order / cursor / nil as the fixture for `stories(query:"rain")`, `places(.sights)`, and `place(unknown)`. Running T10 against a real backend is the T07 half of this pair. |
 

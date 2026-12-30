@@ -3,6 +3,23 @@
 英語の金沢旅行者向け iOS アプリ（SwiftUI + TCA）と、Go / gqlparser / MySQL 8.4
 バックエンド。仕様の正本は [`docs/spec/KanazawaWalk-Master.md`](docs/spec/KanazawaWalk-Master.md)。
 
+## 主要画面
+
+iPhone 13 Pro レイアウト、Fixture データ、`make verify-ui` の
+snapshot ベースラインから。詳細は
+[`iOSApplication/Tests/SnapshotTests/__Snapshots__/`](iOSApplication/Tests/SnapshotTests/__Snapshots__/)。
+
+| Explore (Light) | Explore (Dark) | Explore (Dynamic Type xxxLarge) |
+|---|---|---|
+| <img src="iOSApplication/Tests/SnapshotTests/__Snapshots__/ExploreSnapshotTests/exploreLight.explore-light.png" width="220"> | <img src="iOSApplication/Tests/SnapshotTests/__Snapshots__/ExploreSnapshotTests/exploreDark.explore-dark.png" width="220"> | <img src="iOSApplication/Tests/SnapshotTests/__Snapshots__/ExploreSnapshotTests/exploreXxxLarge.explore-xxxLarge.png" width="220"> |
+
+| Stories (Light) | Stories (Dark) | Itineraries (Light) | Itineraries (Dark) |
+|---|---|---|---|
+| <img src="iOSApplication/Tests/SnapshotTests/__Snapshots__/StoriesSnapshotTests/storiesLight.stories-light.png" width="200"> | <img src="iOSApplication/Tests/SnapshotTests/__Snapshots__/StoriesSnapshotTests/storiesDark.stories-dark.png" width="200"> | <img src="iOSApplication/Tests/SnapshotTests/__Snapshots__/ItinerariesSnapshotTests/itinerariesLight.itineraries-light.png" width="200"> | <img src="iOSApplication/Tests/SnapshotTests/__Snapshots__/ItinerariesSnapshotTests/itinerariesDark.itineraries-dark.png" width="200"> |
+
+P5 の Simulator 実機確認（Live backend を叩いた分を含む）は
+[`docs/handoff-screens/`](docs/handoff-screens/) にも置いてあります。
+
 ## 関連リンク
 
 - **Figma**: [Kanazawa Walk — iOS 26](https://www.figma.com/design/RSM88BlEJCcVGaO3PzPoxy/Kanazawa-Walk-%E2%80%94-iOS-26?node-id=12-5)

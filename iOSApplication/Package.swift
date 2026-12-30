@@ -168,7 +168,8 @@ let package = Package(
         .testTarget(
             name: "SnapshotTests",
             dependencies: [
-                "ExploreFeature", "Fixtures", "Clients", "Domain", "DesignSystem",
+                "ExploreFeature", "StoriesFeature", "ItinerariesFeature",
+                "Fixtures", "Clients", "Domain", "DesignSystem",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]

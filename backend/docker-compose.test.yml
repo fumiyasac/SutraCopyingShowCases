@@ -1,0 +1,18 @@
+# Overrides applied on top of docker-compose.yml for `make test-api`.
+# - no host port exposure (tests run inside the project network)
+# - migrate/seed/api are hidden behind a never-matched profile so only `db`
+#   comes up when test-api issues `up db`.
+
+services:
+  db:
+    ports: !override []
+
+  migrate:
+    profiles: ["never"]
+
+  seed:
+    profiles: ["never"]
+
+  api:
+    ports: !override []
+    profiles: ["never"]

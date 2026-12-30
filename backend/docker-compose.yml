@@ -1,0 +1,94 @@
+# Kanazawa Walk backend compose.
+#
+# Services:
+#   db       MySQL 8.4 LTS (patch-pinned). utf8mb4 / utf8mb4_0900_ai_ci.
+#   migrate  One-shot: runs ./migrations/*.sql in order.
+#   seed     One-shot: reads /app/fixtures/content.json and upserts.
+#   api      The GraphQL server on :4001. Depends on migrate+seed completing.
+#
+# Volumes:
+#   db-data  Named volume. `make down` leaves it alone; `make reset-db` deletes it.
+
+name: kanazawa-walk-backend
+
+services:
+  db:
+    image: mysql:8.4.6
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpw}
+      MYSQL_DATABASE: ${DB_NAME:-kanazawa}
+      MYSQL_USER: ${DB_USER:-kanazawa}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-kanazawapw}
+      # Pin the server-side defaults to match the schema expectations.
+      MYSQL_INITDB_SKIP_TZINFO: "1"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+    volumes:
+      - db-data:/var/lib/mysql
+    ports:
+      - "${DB_PORT:-3316}:3306"
+    healthcheck:
+      # mysqladmin ping works without the DB being fully ready; the --protocol
+      # flag forces TCP so the healthcheck matches how the app will connect.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --protocol=TCP --silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      target: runtime
+    command: ["/app/migrate"]
+    environment:
+      DB_DSN: "${DB_USER:-kanazawa}:${DB_PASSWORD:-kanazawapw}@tcp(db:3306)/${DB_NAME:-kanazawa}?parseTime=true&loc=UTC&charset=utf8mb4,utf8&collation=utf8mb4_0900_ai_ci"
+      MIGRATIONS_DIR: /app/migrations
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  seed:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      target: runtime
+    command: ["/app/seed"]
+    environment:
+      DB_DSN: "${DB_USER:-kanazawa}:${DB_PASSWORD:-kanazawapw}@tcp(db:3306)/${DB_NAME:-kanazawa}?parseTime=true&loc=UTC&charset=utf8mb4,utf8&collation=utf8mb4_0900_ai_ci"
+      FIXTURE_PATH: /app/fixtures/content.json
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  api:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      target: runtime
+    command: ["/app/api"]
+    environment:
+      DB_DSN: "${DB_USER:-kanazawa}:${DB_PASSWORD:-kanazawapw}@tcp(db:3306)/${DB_NAME:-kanazawa}?parseTime=true&loc=UTC&charset=utf8mb4,utf8&collation=utf8mb4_0900_ai_ci"
+      SDL_PATH: /app/graphql/schema.graphqls
+      APP_NOW: "${APP_NOW:-2027-04-10T10:00:00+09:00}"
+      APP_ENV: dev
+      PORT: "4001"
+    ports:
+      - "4001:4001"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:4001/healthz || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+volumes:
+  db-data:

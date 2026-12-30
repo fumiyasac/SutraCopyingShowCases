@@ -53,30 +53,48 @@ verify-live:
 	@exit 0
 
 # ---------------------------------------------------------------------------
-# Backend (P1+). These targets are placeholders; the compose file, migrations
-# and gqlgen config are introduced in P1 / lane B.
+# Backend (lane B). The backend is a Go service that runs under docker
+# compose. The source lives under backend/; see backend/README.md.
 # ---------------------------------------------------------------------------
 
+BACKEND_COMPOSE := docker compose -f backend/docker-compose.yml
+
 dev:
-	@echo "dev: backend compose not yet available (P1)"
-	@exit 0
+	@$(BACKEND_COMPOSE) up --build -d
+	@echo "API will be at http://localhost:4001/graphql once healthy"
+	@$(BACKEND_COMPOSE) ps
 
 seed:
-	@echo "seed: not yet available (P1)"
-	@exit 0
+	@$(BACKEND_COMPOSE) run --rm seed
 
 down:
-	@echo "down: not yet available (P1)"
-	@exit 0
+	@$(BACKEND_COMPOSE) down
 
 reset-db:
-	@echo "reset-db: destructive - requires human confirmation and P1 compose"
-	@exit 1
+	@echo "!!! This will DELETE the backend DB volume. Type 'RESET' to confirm:"
+	@read ANSWER; [ "$$ANSWER" = "RESET" ] || { echo "aborted"; exit 1; }
+	@$(BACKEND_COMPOSE) down -v
+	@$(BACKEND_COMPOSE) up --build -d
+	@echo "DB volume recreated. API will come up shortly."
 
+# test-api runs the Go unit and integration tests inside a one-shot container
+# that reaches a throwaway MySQL service. It brings its own compose stack up
+# under a distinct project name so it does not disturb a running `make dev`.
+BACKEND_COMPOSE_TEST := docker compose -f backend/docker-compose.yml -f backend/docker-compose.test.yml
+TEST_PROJECT := kanazawa-walk-test
 test-api:
-	@echo "test-api: not yet available (P1)"
-	@exit 0
+	@echo "== starting test MySQL =="
+	@$(BACKEND_COMPOSE_TEST) -p $(TEST_PROJECT) up -d --wait db
+	@echo "== running go test ./backend/... =="
+	@docker build -q -f backend/Dockerfile --target test -t kanazawa-walk-backend-test .
+	@docker run --rm --network $(TEST_PROJECT)_default \
+	    -e TEST_DB_DSN='kanazawa:kanazawapw@tcp(db:3306)/kanazawa?parseTime=true&loc=UTC&charset=utf8mb4,utf8&collation=utf8mb4_0900_ai_ci' \
+	    kanazawa-walk-backend-test go test ./... -count=1
+	@echo "== tearing down test MySQL =="
+	@$(BACKEND_COMPOSE_TEST) -p $(TEST_PROJECT) down -v
 
+# graphql-codegen drives only the iOS Apollo codegen. The Go backend is
+# hand-rolled on vektah/gqlparser; the SDL is the single contract.
 graphql-codegen:
 	@if [ ! -x iOSApplication/apollo-ios-cli ]; then \
 	  echo "apollo-ios-cli missing — fetching"; \

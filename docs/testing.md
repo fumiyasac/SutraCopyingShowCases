@@ -94,16 +94,17 @@ catches / implements it, then records the result.
 
 - **Defect.** Remove the `guard gen == state.generation else { return .none }`
   from `firstPageResponse(.success)` in `StoriesFeature`.
-- **Result (2026-12-30).** The existing T01 test
-  (`fastTypingDoesNotFireUntil300ms`) **still passes** with the gate removed
-  because it only asserts the 300 ms debounce fires once, not that a stale
-  response is dropped. H4 therefore does not fire on today's suite.
-- **Status.** 🕒 pending. A dedicated stale-response-drop TestStore case
-  that parks the first request and delivers it after a second query is
-  what the spec's T01 implies ("古い成功も失敗も状態を変えない") and is the
-  right place to add this coverage. One attempt at it during P5 did not
-  stabilise in time; filing a follow-up is simpler than shipping a flaky
-  test.
+- **Expectation.** `T01Tests.reducerDropsFirstPageSuccessFromOlderGeneration`
+  fails because a stale `.success` response replaces `state.items` with
+  `["STALE"]`.
+- **Result (2026-12-31).** Both directions confirmed:
+  - gate removed → test records two `#expect` failures on
+    `state.items.map(\.id.rawValue) == ["current"]` (success + failure
+    branches). Exit 1.
+  - gate restored → test passes.
+  The test drives the stale action directly (`store.send(.firstPageResponse(
+  .success(stale), generation: currentGen - 1))`), avoiding the TestStore
+  race-staging flake that stopped the first P5 attempt.
 
 ## H5 — reviewer flags a shared cancel ID
 

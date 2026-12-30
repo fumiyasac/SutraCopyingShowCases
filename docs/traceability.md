@@ -4,11 +4,15 @@ ID (screen / scenario) → test name → last known result. Updated as features 
 
 **Last full run: 2026-12-31 on `main`.**
 `make verify-fast` → L0 OK.
-`swift test --package-path iOSApplication` → **52 tests in 16 suites, all
-green** (Domain 7 · Clients 6 · Fixtures 21 · Place 2 · Stories 6 ·
-Itineraries 2 · Explore 3 · App 2 · Infrastructure 3).
+`swift test --package-path iOSApplication` → **53 tests in 16 suites, all
+green** (Domain 7 · Clients 6 · Fixtures 21 · Place 2 · Stories 7 ·
+Itineraries 2 · Explore 3 · App 2 · Infrastructure 3). Stories gained a
+reducer-level stale-firstPageResponse-drop case for H4.
+`make verify-ui` → 3 snapshot tests on iPhone 17 Pro iOS 26.2
+(Explore Light / Dark / xxxLarge Dynamic Type) match baselines.
 `xcodebuild -scheme KanazawaWalk-Fixture / -Live -skipMacroValidation build`
-→ BUILD SUCCEEDED on both.
+→ BUILD SUCCEEDED on both. Release build + `nm` check → 0 Fixtures
+symbols leaked.
 **Live E2E T07**: `make dev` → iPhone 17 Pro iOS 26.2 Simulator →
 KanazawaWalk-Live app → Explore renders from real backend; API access
 log shows POST /graphql requests. Fixture Explore (Light + Dark) also
@@ -47,7 +51,7 @@ captured. See `docs/handoff-screens/`.
 | H1 | L0 detects feature → feature import | ✅ | P5. Injected `import StoriesFeature` into `ExploreFeature.swift`; `scripts/check-deps.sh` flagged it and exited 1. Evidence in `docs/testing.md`. |
 | H2 | L0 detects Japanese UI string | ✅ | P2. |
 | H3 | L0 detects "rain" leak in fixtures | ✅ | P5. Appended `"rain"` to `story-hands.tags`; `scripts/check-content.sh` flagged and exited 1. |
-| H4 | TestStore T01 fails when generation check is removed | 🕒 | P5 attempt showed today's T01 only asserts the 300 ms debounce; it does not fail when the stale-drop guard is removed. The missing case (parked request + out-of-order delivery) is a known follow-up. |
+| H4 | TestStore `reducerDropsFirstPageSuccessFromOlderGeneration` | ✅ | P5. Reducer receives `firstPageResponse(.success/.failure, generation: currentGen - 1)` directly and the gate rejects both. Defect injection confirmed both directions: removing the `guard gen == state.generation` fails the test; restoring passes. |
 | H5 | reviewer flags shared cancel ID | 🕒 | No candidate diff today; `.claude/agents/reviewer.md` runs on the first real case. |
 | H6 | PreToolUse hook blocks generated-file edit | ✅ | P0. |
 | H7 | Stop hook requires review record | ✅ | P0. |

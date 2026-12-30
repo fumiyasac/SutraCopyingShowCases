@@ -4,6 +4,8 @@
 
 # Xcode / SwiftPM
 DerivedData/
+# Apollo iOS CLI binary; obtain via `make graphql-codegen`.
+iOSApplication/apollo-ios-cli
 build/
 *.xcuserstate
 xcuserdata/

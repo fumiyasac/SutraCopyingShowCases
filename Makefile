@@ -78,8 +78,14 @@ test-api:
 	@exit 0
 
 graphql-codegen:
-	@echo "graphql-codegen: not yet available (P1; Apollo CLI + gqlgen)"
-	@exit 0
+	@if [ ! -x iOSApplication/apollo-ios-cli ]; then \
+	  echo "apollo-ios-cli missing — fetching"; \
+	  swift package --disable-sandbox --package-path iOSApplication \
+	    --allow-writing-to-package-directory \
+	    --allow-network-connections all \
+	    apollo-cli-install; \
+	fi
+	cd iOSApplication && ./apollo-ios-cli generate
 
 clean:
 	@rm -rf $(DD) artifacts/baseline/DerivedData* artifacts/verify-fast.log

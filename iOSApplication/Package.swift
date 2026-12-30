@@ -40,7 +40,6 @@ let package = Package(
         // Point-Free Dependencies — direct dep so Clients can use
         // @DependencyClient outside TCA (spec §05).
         .package(url: "https://github.com/pointfreeco/swift-dependencies", from: "1.9.0"),
-        .package(url: "https://github.com/SDWebImage/SDWebImage", from: "5.21.0"),
         // Apollo codegen writes a nested SPM package of generated types.
         // Rebuild with `make graphql-codegen` whenever SDL or operations move.
         .package(path: "Sources/GraphQLAPI"),

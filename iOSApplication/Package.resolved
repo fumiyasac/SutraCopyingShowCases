@@ -1,5 +1,5 @@
 {
-  "originHash" : "5e25971aae7793e87764ae04af6a36ceff5f09939230d86950c7edafe5891d32",
+  "originHash" : "0e598604566e6926ac69384e5e739795398a7ccd940e9a6187aaf736440f91f3",
   "pins" : [
     {
       "identity" : "apollo-ios",
@@ -17,15 +17,6 @@
       "state" : {
         "revision" : "114354e8c1667a2edc4993700fb9fa4f90157b56",
         "version" : "1.2.2"
-      }
-    },
-    {
-      "identity" : "sdwebimage",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/SDWebImage/SDWebImage",
-      "state" : {
-        "revision" : "2de3a496eaf6df9a1312862adcfd54acd73c39c0",
-        "version" : "5.21.7"
       }
     },
     {

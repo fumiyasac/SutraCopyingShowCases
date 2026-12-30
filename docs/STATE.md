@@ -1,12 +1,34 @@
 # STATE
 
-更新：2026-12-30 (JST) / branch `main` / HEAD `e89eb84`
+更新：2026-12-30 (JST) / branch `main` / HEAD `2473184`
 
 ## 現在のフェーズと次の1手
 
-**P4 大部分完了（T07 のみ lane B 待ちで blocked）。** 次は lane B（Go/gqlgen
-バックエンド）か、P5（引き渡し準備）。開始文は §10 の対応行を新しい会話で
-送る。lane B が完成すれば T07 が実施可能。
+**P4 と lane B 完了。** T07 は backend を起動すれば実行可能（blocker 解消）。
+次は P5（引き渡し準備）。
+
+## 完了（lane B — Go バックエンド）
+
+- `backend/` 一式：gqlgen を採らず `vektah/gqlparser/v2` ベースのハンドロール
+  実行器。SDL（`graphql/schema.graphqls`）が唯一の契約。
+- MySQL **8.4.6** pin、`utf8mb4_0900_ai_ci`、bind変数のみ、10 テーブル。
+- `search.Normalize` は iOS `Domain.SearchTerm` と同じ 4 段階（NFC → trim →
+  whitespace 圧縮 → lowercase → 100字 cap）。
+- `clock.Now()` が `APP_NOW` を読む。cursor は `(publishedAt, id)` opaque。
+- Seed は冪等（upsert + `fixtures/content.json` を読む）。
+- `/graphql` + `/healthz`。port **4001**。`BAD_USER_INPUT` エラー分類あり。
+- Docker + compose（開発用 + テスト用の 2 本）。
+- Go 15 テスト合格の報告（Docker 内 `go test`）：T06 / T09 / N+1 ガード /
+  seed 冪等 / BAD_USER_INPUT 3 subtests を含む。
+- `Makefile` の `dev / seed / down / reset-db / test-api` を実装化。
+  `reset-db` は typed `RESET` 入力を要求。`graphql-codegen` は iOS Apollo
+  codegen のまま維持（backend は hand-roll）。
+
+### lane B の意思決定（docs/decisions.md に後で記録）
+
+- **D-新 1** gqlgen 不採用、`vektah/gqlparser/v2` によるハンドロール実行器
+- **D-新 2** `.env.example` DB_PORT 既定 3316（3307 衝突回避）
+- **D-新 3** `make test-api` は Docker 内で `go test` を実行（host に Go 不要）
 
 ## 完了（P4）
 

@@ -21,7 +21,9 @@ ID (screen / scenario) → test name → last known result. Updated as features 
 | T04 (Reduce Motion) | — | 🕒 | GalleryFeature does not yet swap to cross-fade when Reduce Motion is on. |
 | T05 | `ItinerariesFeatureT05Tests.*` (2) | ✅ | P3. |
 | T06 | `FixturePaginationT06Tests.*` (11), `FixtureContentClientTests` (2) | ✅ | P2. |
-| T07 | — | 🕒 blocked by lane B | P4. The LiveContentClient is wired and the KanazawaWalk-Live scheme targets localhost:4001; the Go backend / Docker compose has not been started. Reproduction command in STATE.md. |
+| T07 | — | 🕒 ready | lane B is merged; backend builds via `make dev` and `make seed` reads `fixtures/content.json` into MySQL 8.4 on :4001. To run: `make dev && make seed && xcodebuild test -scheme KanazawaWalk-Live …`. |
+| T06 (API side) | `backend/internal/graph TestT06_StoriesPagingAndIntersection` | ✅ (per lane B agent report) | Verified inside the Docker test container as part of `make test-api`. |
+| T09 (API side) | `backend/internal/graph TestT09_EventFilteringByAppNow` | ✅ (per lane B agent report) | Same source. |
 | T08 | `CrossTabDelegateTests.*` (2), `check-english.sh`, `KWImage.exists` branch | ✅ (partial) | P3. VoiceOver / Dynamic Type max / Dark / Japanese locale still 🕒 (device-level). |
 | T09 | `FixtureClockT09Tests.*` (3) | ✅ | P3. |
 | T10 | `LiveParityT10Tests.*` (3) | ✅ (fixture-shaped JSON) | P4. URLProtocol-stubbed Apollo transport produces the same IDs / order / cursor / nil as the fixture for `stories(query:"rain")`, `places(.sights)`, and `place(unknown)`. Running T10 against a real backend is the T07 half of this pair. |

@@ -3,6 +3,7 @@ import ComposableArchitecture
 import Domain
 import ExploreFeature
 import Foundation
+import ItinerariesFeature
 import StoriesFeature
 
 @Reducer
@@ -32,6 +33,7 @@ public struct AppFeature {
         public var selectedTab: Tab = .explore
         public var explore = ExploreFeature.State()
         public var stories = StoriesFeature.State()
+        public var itineraries = ItinerariesFeature.State()
         public var favorites: FavoritesPhase = .loading
         // True while a save is in flight; blocks additional writes
         // (spec §05: only one save at a time).
@@ -46,6 +48,7 @@ public struct AppFeature {
         case tabSelected(Tab)
         case explore(ExploreFeature.Action)
         case stories(StoriesFeature.Action)
+        case itineraries(ItinerariesFeature.Action)
         case favoritesLoaded(Result<FavoritesLoad, EquatableError>)
         case favoriteToggleCompleted(Result<Set<StoryID>, EquatableError>)
         case favoritesResetTapped
@@ -59,6 +62,7 @@ public struct AppFeature {
     public var body: some ReducerOf<Self> {
         Scope(state: \.explore, action: \.explore) { ExploreFeature() }
         Scope(state: \.stories, action: \.stories) { StoriesFeature() }
+        Scope(state: \.itineraries, action: \.itineraries) { ItinerariesFeature() }
         Reduce { state, action in
             switch action {
             case .task:
@@ -127,7 +131,19 @@ public struct AppFeature {
             case .favoritesResetCompleted(.failure):
                 return .none
 
-            case .explore, .stories:
+            // Cross-tab navigation (spec §04 rule 2). Banners clear the
+            // target tab's stack and select it.
+            case .explore(.delegate(.openStoriesTab)):
+                state.stories.path = .init()
+                state.selectedTab = .stories
+                return .none
+
+            case .explore(.delegate(.openItinerariesTab)):
+                state.itineraries.path = .init()
+                state.selectedTab = .itineraries
+                return .none
+
+            case .explore, .stories, .itineraries:
                 return .none
             }
         }

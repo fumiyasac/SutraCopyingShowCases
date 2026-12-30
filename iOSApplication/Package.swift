@@ -47,10 +47,17 @@ let package = Package(
             name: "AppFeature",
             dependencies: [
                 "Clients", "Domain", "DesignSystem", "ExploreFeature",
-                "PlaceFeature", "StoriesFeature", "Fixtures",
+                "PlaceFeature", "StoriesFeature", "ItinerariesFeature", "Fixtures",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
             ],
             swiftSettings: legacySwift
+        ),
+        .testTarget(
+            name: "AppFeatureTests",
+            dependencies: [
+                "AppFeature", "Fixtures", "Clients", "Domain",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
         ),
         .target(name: "Common", swiftSettings: legacySwift),
         .target(name: "Extensions", swiftSettings: legacySwift),

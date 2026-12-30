@@ -12,26 +12,28 @@ ID (screen / scenario) → test name → last known result. Updated as features 
 
 | ID | Test(s) | Status | Evidence / Note |
 |----|---------|--------|-----------------|
-| T01 | `StoriesFeatureTests.T01Tests.fastTypingDoesNotFireUntil300ms` | ✅ | P2. r/ra/rain inside one virtual instant; 299ms gives 0 calls; +1ms gives exactly 1 call with query="rain". |
-| T01b | `StoriesFeatureTests.T01bTests.trailingSpaceDoesNotCancelInflight`, `retypeReachesTheFinalCondition` | ✅ | P2. "rain " keeps generation / status; "rain → rai → rain" ends on .loaded with request "rain". |
-| T02 (reducer) | `StoryFeatureTests.loadsAndSaveTapEmitsDelegate`, `saveButtonIsNoOpWhenDisabledDueToCorruption`, `notFoundWhenStoryAbsent` | ✅ (reducer) | P2. End-to-end restart-and-persist via XCUITest is still pending (P3). |
-| T03 | `FavoritesClientTests.*` (6) | ✅ | P2. Empty-when-missing, round-trip sorted, corrupt-JSON does not clobber, unknown version blocks save, reset moves aside + writes empty, concurrent writes serialize through the actor. |
-| T04 (garden slice) | `PlaceFeatureTests.gardenLoadsThenGalleryOpensAndClosesOnLastIndex`, `FixturesTests.gardenPlaceHasThreePhotosFromAssetCatalog` | ✅ (garden only) | P1. 5-category pass + Reduce-Motion behavior remain for P3. |
-| T05 | — | 🕒 | — |
-| T06 | `FixturePaginationT06Tests.*` (11), `FixtureContentClientTests.storyQueryRainMatchesOnlyRainStory`, `storyEmptyIDsArrayReturnsNothing` | ✅ | P2. first=2 pages + cursor + retry, empty string, `%` / `_` literal, ids=[], unknown ID, intersect, first clamp. |
-| T07 | — | 🕒 | — |
-| T08 | — | 🕒 | — |
-| T09 (fixture clock) | `DomainTests.endedWhenEndsAtIsBeforeNow` | ✅ (domain) | P1. API-side APP_NOW integration lives in lane B. |
-| T10 | — | 🕒 | — |
+| T01 | `StoriesFeatureTests.T01Tests.fastTypingDoesNotFireUntil300ms` | ✅ | P2. r/ra/rain inside one virtual instant; 299ms gives 0 calls; +1ms gives 1. |
+| T01b | `StoriesFeatureTests.T01bTests.*` (2) | ✅ | P2. Trailing whitespace no-op; rain→rai→rain reaches .loaded. |
+| T02 (reducer) | `StoryFeatureTests.*` (3) | ✅ (reducer) | P2. Save-tap emits delegate; unsave keeps body; disabled tap is no-op. UI-level restart test is still 🕒. |
+| T03 | `FavoritesClientTests.*` (6) | ✅ | P2. empty / round-trip / corrupt / unknown-version / reset / concurrent. |
+| T04 (5 categories) | `ExploreFeatureT04Tests.eachCategoryLoadsOnlyItsOwnPlaces` | ✅ | P3. All 5 category lists resolve cleanly; no mixing. |
+| T04 (garden gallery) | `PlaceFeatureTests.gardenLoadsThenGalleryOpensAndClosesOnLastIndex` | ✅ | P1. |
+| T04 (Reduce Motion) | — | 🕒 | Needs device / Simulator; GalleryFeature does not yet swap to cross-fade when Reduce Motion is on. |
+| T05 | `ItinerariesFeatureT05Tests.*` (2) | ✅ | P3. plan-b sorted order + stop 2 round-trip preserving the detail. |
+| T06 | `FixturePaginationT06Tests.*` (11), `FixtureContentClientTests.storyQueryRainMatchesOnlyRainStory`, `storyEmptyIDsArrayReturnsNothing` | ✅ | P2. |
+| T07 | — | 🕒 | P4 (live Apollo + Docker). |
+| T08 | `CrossTabDelegateTests.*` (2), `check-english.sh`, `KWImage.exists` branch | ✅ (partial) | P3. English-only copy, tab-cross, card vs save-button separable. VoiceOver / Dynamic Type max / Dark / Japanese locale still 🕒 (device-level). |
+| T09 | `FixtureClockT09Tests.*` (3) | ✅ | P3. Lights event before / at / after `endsAt`. |
+| T10 | — | 🕒 | P4. |
 
 ## Harness self-tests (H1..H7)
 
 | ID | What it checks | Status | Note |
 |----|----------------|--------|------|
-| H1 | L0 detects feature → feature import | 🕒 | `scripts/check-deps.sh` structure is in place and vacuous today; fires once a second feature tab imports another. |
-| H2 | L0 detects Japanese UI string | ✅ | Re-verified on 2026-12-30 after `scripts/check-english.sh` was rewritten in perl (comments are allowed Japanese; string literals are not). |
-| H3 | L0 detects "rain" leak in fixtures | ✅ | `scripts/check-content.py`. |
-| H4 | TestStore T01 fails when generation check is removed | 🕒 | Reducer uses the generation gate; a mutation test harness would bite here. Deferred. |
-| H5 | reviewer flags shared cancel ID | 🕒 | Requires P3. |
+| H1 | L0 detects feature → feature import | 🕒 | `scripts/check-deps.sh` structure is in place and vacuous today. |
+| H2 | L0 detects Japanese UI string | ✅ | Re-verified 2026-12-30 after perl rewrite of `scripts/check-english.sh`. |
+| H3 | L0 detects "rain" leak in fixtures | ✅ | `scripts/check-content.py` tag/title/summary assertion. |
+| H4 | TestStore T01 fails when generation check is removed | 🕒 | Mutation-style defect-injection harness to be added later. |
+| H5 | reviewer flags shared cancel ID | 🕒 | Fires once a candidate shared cancel ID enters the codebase. |
 | H6 | PreToolUse hook blocks generated-file edit | ✅ | 2026-12-30. |
 | H7 | Stop hook requires review record | ✅ | 2026-12-30. |

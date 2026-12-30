@@ -10,7 +10,13 @@ From the repository root:
 
 ```sh
 cp backend/.env.example backend/.env    # optional; defaults are fine
-make dev                                 # compose up db + migrate + seed + api
+make dev                                 # compose up db + migrate + seed + api.
+                                         # migrate/seed are one-shot init
+                                         # containers behind the "init" profile;
+                                         # after bring-up the compose state the
+                                         # Docker Desktop GUI sees is just
+                                         # db + api, so its Stop / Start buttons
+                                         # work.
 make seed                                # (optional) re-run the seeder
 curl http://localhost:4001/healthz
 curl -X POST http://localhost:4001/graphql \

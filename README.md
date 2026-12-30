@@ -3,6 +3,17 @@
 英語の金沢旅行者向け iOS アプリ（SwiftUI + TCA）と、Go / gqlparser / MySQL 8.4
 バックエンド。仕様の正本は [`docs/spec/KanazawaWalk-Master.md`](docs/spec/KanazawaWalk-Master.md)。
 
+## 関連リンク
+
+- **Figma**: [Kanazawa Walk — iOS 26](https://www.figma.com/design/RSM88BlEJCcVGaO3PzPoxy/Kanazawa-Walk-%E2%80%94-iOS-26?node-id=12-5)
+  （populate 未着手。トークン・寸法・対応表は [`docs/design.md`](docs/design.md) が正本）
+- **デザイン**: [`docs/design.md`](docs/design.md)
+- **アーキ**: [`docs/architecture.md`](docs/architecture.md)
+- **意思決定**: [`docs/decisions.md`](docs/decisions.md)
+- **合格シナリオ**: [`docs/traceability.md`](docs/traceability.md)
+- **ハーネス自己試験**: [`docs/testing.md`](docs/testing.md)
+- **現状**: [`docs/STATE.md`](docs/STATE.md)
+
 ## クローン直後に必要なもの
 
 - **macOS** + **Xcode 27.2 以上**（iOS 26 Simulator が入っていること）

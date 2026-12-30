@@ -3,7 +3,7 @@
 ## Figma
 
 - File: **Kanazawa Walk — iOS 26**
-  <https://www.figma.com/design/RSM88BlEJCcVGaO3PzPoxy/Kanazawa-Walk-%E2%80%94-iOS-26>
+  <https://www.figma.com/design/RSM88BlEJCcVGaO3PzPoxy/Kanazawa-Walk-%E2%80%94-iOS-26?node-id=12-5>
 - **Status: not yet populated.** This Claude Code session has no writable Figma
   MCP surface, so the Figma file is **未完了** per spec §07. The source of
   design truth right now is this document, the color tokens in

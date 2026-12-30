@@ -63,13 +63,51 @@ catches / implements it, then records the result.
   asserts `place(id:)` still returns an ended event so the UI can render
   "This event has ended."
 
-## Not yet exercised
+## H1 — check-deps flags a cross-feature import
 
-- H1 (feature-to-feature import check) is wired in `scripts/check-deps.sh`
-  but vacuous until two feature modules try to import each other.
-- H3 (rain-leak) and H4 (TestStore generation) are covered by their
-  respective per-domain tests (`scripts/check-content.py`, generation gate
-  in StoriesFeature) but a one-shot regression harness that *mutates* the
-  production code and confirms detection remains 🕒.
-- H5 (reviewer flags shared cancel ID) will run once a candidate shared
-  cancel ID enters the codebase; `.agents/*` prompts are in place.
+- **Defect.** Add `import StoriesFeature` to
+  `iOSApplication/Sources/ExploreFeature/ExploreFeature.swift`.
+- **Expectation.** `scripts/check-deps.sh` reports the file and exits
+  non-zero.
+- **Result (2026-12-30).** Observed:
+  ```
+  Forbidden import: ExploreFeature must not import StoriesFeature
+  iOSApplication/Sources/ExploreFeature/ExploreFeature.swift
+  detected (exit=1)
+  ```
+  After restoration the script is clean again.
+
+## H3 — content check catches a "rain" leak
+
+- **Defect.** Append `"rain"` to `story-hands.tags` in
+  `fixtures/content.json`.
+- **Expectation.** `scripts/check-content.sh` reports the story and exits
+  non-zero.
+- **Result (2026-12-30).** Observed:
+  ```
+  content: story story-hands: 'rain' substring appears in ['rain']
+  detected (exit=1)
+  ```
+  After `git checkout -- fixtures/content.json`, the script is clean.
+
+## H4 — TestStore detects a removed generation gate
+
+- **Defect.** Remove the `guard gen == state.generation else { return .none }`
+  from `firstPageResponse(.success)` in `StoriesFeature`.
+- **Result (2026-12-30).** The existing T01 test
+  (`fastTypingDoesNotFireUntil300ms`) **still passes** with the gate removed
+  because it only asserts the 300 ms debounce fires once, not that a stale
+  response is dropped. H4 therefore does not fire on today's suite.
+- **Status.** 🕒 pending. A dedicated stale-response-drop TestStore case
+  that parks the first request and delivers it after a second query is
+  what the spec's T01 implies ("古い成功も失敗も状態を変えない") and is the
+  right place to add this coverage. One attempt at it during P5 did not
+  stabilise in time; filing a follow-up is simpler than shipping a flaky
+  test.
+
+## H5 — reviewer flags a shared cancel ID
+
+- Not run in P5. The `.claude/agents/reviewer.md` subagent is wired but no
+  shared-cancel-ID candidate exists in the current codebase to feed it.
+  Will be exercised on the first real diff after P5 that introduces or
+  modifies a `CancelID` across features.

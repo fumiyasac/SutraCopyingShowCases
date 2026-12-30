@@ -132,6 +132,13 @@ let package = Package(
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
             ]
         ),
+        .testTarget(
+            name: "ExploreFeatureTests",
+            dependencies: [
+                "ExploreFeature", "Fixtures", "Clients", "Domain",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
+        ),
 
         // S01. Search and pagination live here; S02 (StoryFeature) arrives
         // later in P2 as part of this target.

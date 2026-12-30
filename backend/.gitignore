@@ -1,10 +1,12 @@
 # Local overrides of backend defaults.
 .env
 
-# Go build artefacts (in case someone builds locally).
+# Go build artefacts (in case someone builds locally). Leading slash means
+# "exactly at backend/", so these do not match the backend/seed/ source
+# package or backend/cmd/{api,migrate,seed}/.
 /api
 /migrate
-/seed
+/bin/
 *.test
 *.out
 coverage.*

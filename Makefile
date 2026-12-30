@@ -62,22 +62,25 @@ verify-live:
 
 BACKEND_COMPOSE := docker compose -f backend/docker-compose.yml
 
+# `dev` runs migrate+seed (one-shot, "init" profile) then the long-lived
+# db + api. After bring-up, migrate/seed are gone from the compose state
+# so the Docker Desktop "Start" button only sees db + api.
 dev:
-	@$(BACKEND_COMPOSE) up --build -d
+	@$(BACKEND_COMPOSE) --profile init up --build -d
 	@echo "API will be at http://localhost:4001/graphql once healthy"
 	@$(BACKEND_COMPOSE) ps
 
 seed:
-	@$(BACKEND_COMPOSE) run --rm seed
+	@$(BACKEND_COMPOSE) --profile init run --rm seed
 
 down:
-	@$(BACKEND_COMPOSE) down
+	@$(BACKEND_COMPOSE) --profile init down
 
 reset-db:
 	@echo "!!! This will DELETE the backend DB volume. Type 'RESET' to confirm:"
 	@read ANSWER; [ "$$ANSWER" = "RESET" ] || { echo "aborted"; exit 1; }
-	@$(BACKEND_COMPOSE) down -v
-	@$(BACKEND_COMPOSE) up --build -d
+	@$(BACKEND_COMPOSE) --profile init down -v
+	@$(BACKEND_COMPOSE) --profile init up --build -d
 	@echo "DB volume recreated. API will come up shortly."
 
 # test-api runs the Go unit and integration tests inside a one-shot container

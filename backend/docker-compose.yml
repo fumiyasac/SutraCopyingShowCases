@@ -2,9 +2,19 @@
 #
 # Services:
 #   db       MySQL 8.4 LTS (patch-pinned). utf8mb4 / utf8mb4_0900_ai_ci.
-#   migrate  One-shot: runs ./migrations/*.sql in order.
-#   seed     One-shot: reads /app/fixtures/content.json and upserts.
-#   api      The GraphQL server on :4001. Depends on migrate+seed completing.
+#   migrate  One-shot init container. Runs ./migrations/*.sql in order.
+#            Behind the "init" profile so Docker Desktop's start button
+#            does not try to restart it.
+#   seed     One-shot init container. Reads /app/fixtures/content.json
+#            and upserts. Behind the "init" profile for the same reason.
+#   api      The GraphQL server on :4001.
+#
+# Why profiles. `docker compose start` tries to restart every container
+# in the project. migrate/seed exit 0 after their work and are either
+# removed (--wait) or left as stopped sentinels; either way, the Docker
+# Desktop GUI "Start" button then fails with "could not find seed".
+# Putting them behind `profiles: ["init"]` excludes them from the default
+# compose state; `make dev` and `make reset-db` opt in via --profile init.
 #
 # Volumes:
 #   db-data  Named volume. `make down` leaves it alone; `make reset-db` deletes it.
@@ -39,6 +49,7 @@ services:
       start_period: 10s
 
   migrate:
+    profiles: ["init"]
     build:
       context: ..
       dockerfile: backend/Dockerfile
@@ -53,6 +64,7 @@ services:
     restart: "no"
 
   seed:
+    profiles: ["init"]
     build:
       context: ..
       dockerfile: backend/Dockerfile
@@ -81,8 +93,8 @@ services:
     ports:
       - "4001:4001"
     depends_on:
-      seed:
-        condition: service_completed_successfully
+      db:
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:4001/healthz || exit 1"]
       interval: 3s

@@ -16,19 +16,19 @@ public struct AppView: View {
     public var body: some View {
         TabView(selection: $store.selectedTab.sending(\.tabSelected)) {
             ExploreView(
-                store: store.scope(state: \.explore, action: \.explore)
+                store: store.scope(\.explore, action: \.explore)
             )
             .tabItem { Label("Explore", systemImage: "map") }
             .tag(AppFeature.Tab.explore)
 
             StoriesView(
-                store: store.scope(state: \.stories, action: \.stories)
+                store: store.scope(\.stories, action: \.stories)
             )
             .tabItem { Label("Stories", systemImage: "book") }
             .tag(AppFeature.Tab.stories)
 
             ItinerariesView(
-                store: store.scope(state: \.itineraries, action: \.itineraries)
+                store: store.scope(\.itineraries, action: \.itineraries)
             )
             .tabItem { Label("Itineraries", systemImage: "point.topleft.down.curvedto.point.bottomright.up") }
             .tag(AppFeature.Tab.itineraries)

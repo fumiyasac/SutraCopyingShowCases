@@ -36,7 +36,7 @@ public struct PlaceView: View {
                 }
             }
 
-            if let g = store.scope(state: \.gallery, action: \.gallery) {
+            if let g = store.scope(\.gallery, action: \.gallery) {
                 GalleryView(store: g)
                     .transition(.opacity)
                     .zIndex(10)

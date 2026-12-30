@@ -14,7 +14,7 @@ public struct ItinerariesView: View {
     }
 
     public var body: some View {
-        NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
+        NavigationStack(path: $store.scope(\.path, action: \.path)) {
             Group {
                 if case .failed = store.status {
                     failure

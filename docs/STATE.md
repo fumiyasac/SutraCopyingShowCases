@@ -1,116 +1,87 @@
 # STATE
 
-更新：2026-12-30 (JST) / branch `main` / HEAD `2473184`
+更新：2026-12-31 (JST) / branch `main` / HEAD `5151d62`
 
 ## 現在のフェーズと次の1手
 
-**P4 と lane B 完了。** T07 は backend を起動すれば実行可能（blocker 解消）。
-次は P5（引き渡し準備）。
+**P5 ほぼ完了。** 残っているのは「人の確認」系と、仕様通りに実測するには
+ホスト環境の整備が必要な項目（Figma populate、Docker + バックエンド起動、
+実機 / Simulator 目視、Reduce Motion 動作、Snapshot / XCUITest 整備）。
+下の §11 チェックリストに各項目の根拠を書いた。
 
-## 完了（lane B — Go バックエンド）
+## P5 で入れたもの
 
-- `backend/` 一式：gqlgen を採らず `vektah/gqlparser/v2` ベースのハンドロール
-  実行器。SDL（`graphql/schema.graphqls`）が唯一の契約。
-- MySQL **8.4.6** pin、`utf8mb4_0900_ai_ci`、bind変数のみ、10 テーブル。
-- `search.Normalize` は iOS `Domain.SearchTerm` と同じ 4 段階（NFC → trim →
-  whitespace 圧縮 → lowercase → 100字 cap）。
-- `clock.Now()` が `APP_NOW` を読む。cursor は `(publishedAt, id)` opaque。
-- Seed は冪等（upsert + `fixtures/content.json` を読む）。
-- `/graphql` + `/healthz`。port **4001**。`BAD_USER_INPUT` エラー分類あり。
-- Docker + compose（開発用 + テスト用の 2 本）。
-- Go 15 テスト合格の報告（Docker 内 `go test`）：T06 / T09 / N+1 ガード /
-  seed 冪等 / BAD_USER_INPUT 3 subtests を含む。
-- `Makefile` の `dev / seed / down / reset-db / test-api` を実装化。
-  `reset-db` は typed `RESET` 入力を要求。`graphql-codegen` は iOS Apollo
-  codegen のまま維持（backend は hand-roll）。
+- `README.md`：新規チェックアウト用のクイックスタート（Fixture / Live /
+  バックエンド）、make コマンド一覧、ディレクトリ地図、未着手リスト。
+- `docs/architecture.md`：iOS モジュール依存グラフと機械強制される 3 規則、
+  各 target の責務、バックエンドの layout と起動チェーン。
+- `docs/assets.md`：採用済み 20 写真 + 2 バナーの出典・alt・用途テーブル。
+  仮画像は残っていない。
+- `docs/decisions.md`：D-新 1〜3（gqlparser 採用 / port 3316・4001・
+  Docker 内 `go test`）を追記。
+- `docs/testing.md`：H1 / H3 を P5 で実測（検出 → 復旧）、H4 / H5 は
+  率直に 🕒 のまま記録。
+- `docs/traceability.md`：P5 の全緑実測（52 tests / L0 / 両スキーム build
+  成功）を記録。
+- `SutraCopyingShowCasesApp.swift`：Fixture / launch-arg 経路を
+  `#if DEBUG` で囲い、Release は `Info.plist` の `KanazawaAPIEndpoint` を
+  読む Live クライアント固定にした。
 
-### lane B の意思決定（docs/decisions.md に後で記録）
+## §11 完了の定義（P5 時点の状況）
 
-- **D-新 1** gqlgen 不採用、`vektah/gqlparser/v2` によるハンドロール実行器
-- **D-新 2** `.env.example` DB_PORT 既定 3316（3307 衝突回避）
-- **D-新 3** `make test-api` は Docker 内で `go test` を実行（host に Go 不要）
+| 項目 | 状態 | 根拠 / 未達理由 |
+|---|---|---|
+| 新規チェックアウトから README だけで Fixture / Live 両方起動 | ✅ (Fixture) / ⚠️ (Live) | Fixture は `xcodebuild -scheme KanazawaWalk-Fixture ... build` → Run だけで動く。Live は Docker + `make dev && make seed` が前提で、README に手順を明記済み（ホストに Docker が入っていれば README だけで足りる）。 |
+| T01〜T10 と H1〜H7 が全合格して `docs/traceability.md` から証拠を辿れる | ⚠️ 大部分達成 | T01 / T01b / T02(reducer) / T03 / T04(5カテゴリ + 庭園) / T05 / T06 / T08(part) / T09 / T10 ✅ · T04(Reduce Motion) / T07(backend 起動要) / T08(VO・Dynamic Type・Dark・ja_JP) 🕒 · H1 / H2 / H3 / H6 / H7 ✅ · H4 / H5 🕒。すべて `docs/traceability.md` から検索可能。 |
+| 20 写真採用済み、仮画像ゼロ、alt + 出典あり | ✅ | `docs/assets.md`。source: ユーザー提供 (2026-12-29)。 |
+| 編集可能な Figma URL + 主要 Frame リンクを `docs/design.md` に、実際に開いて確認 | 🕒 | Figma 書き込み可能な MCP が無いため populate 未着手。`docs/design.md` に URL とトークン・寸法・対応表を正本として残し、未完了ステータスを明示。 |
+| README / `architecture.md` / `design.md` / `testing.md` / `assets.md` / `decisions.md` が現在のコードと一致 | ✅ | P5 でまとめて同期。lane B 分（D-新 1〜3）も反映。 |
+| Release 成果物に Fixture / 起動引数処理 / ローカル HTTP / 秘密情報を含めない | ⚠️ 大部分達成 | `SutraCopyingShowCasesApp` は `#if DEBUG` で Fixture 経路と ProcessInfo 読みを隔離済み。Release は Info.plist の URL で Live 固定。`NSAllowsLocalNetworking` は未定義（Debug-Live の Simulator で http://localhost が動くのは Simulator 側の例外のため Release に残らない）。**残る 1 点**：`AppFeature.target` が今も `Fixtures` に依存しているため、Fixtures のコードは Release にもリンクされる（switch 経路は実行されない）。モジュール分割の follow-up として記録。 |
+| 既知の制約と v1 不採用項目が書かれている | ✅ | README の末尾と本 STATE.md。 |
 
-## 完了（P4）
+## 完了 ID 一覧（P0〜P5 通し）
 
-- `graphql/operations/*.graphql` を 7 本（+ fragments）定義。Place / Story /
-  Itinerary ごとに list 用 slim と detail 用 full を分離（spec §06
-  「一覧用と詳細用の operation を分け」）。
-- `iOSApplication/apollo-codegen-config.json`（moduleType=swiftPackage）を
-  配置。`make graphql-codegen` で以下を一発化：
-  1. 無ければ `swift package apollo-cli-install`（--disable-sandbox 必須）
-  2. `./apollo-ios-cli generate`
-- 生成物を `iOSApplication/Sources/GraphQLAPI/` にネストした SwiftPM
-  パッケージとして配置。30 ファイル、`Package.swift` が apollo-ios 2.6.0 を
-  exact pin。iOSApplication の Package.swift から `.package(path:
-  "Sources/GraphQLAPI")` で参照。
-- `apollo-ios-cli` の 11 MB バイナリは `.gitignore` に追加して追跡しない。
-- `Infrastructure` モジュールを本実装化：
-  - `LiveContentClient.swift`：Apollo 2.x の URLSession ベース
-    `RequestChainNetworkTransport` + `DefaultInterceptorProvider.shared` +
-    `InMemoryNormalizedCache`。`run()` は Apollo 2.x の async fetch
-    （`SingleResponseFormat`）を使用し、`URLError` を
-    `LiveContentError.offline / .timeout / .server` に分類（spec §05）。
-  - `LiveMapper.swift`：Apollo 生成 Fragment（PlaceSlim / PlaceFull /
-    StorySlim / StoryFull / ItinerarySlim / ItineraryFull / PhotoFields）
-    を Domain 型に写す。未知の enum は `.decoding` を throw、TravelMode の
-    `.unknown` は nil に落とす。SPI の DataDict を避け、
-    `.fragments.xxx` 経由で参照。
-- `SutraCopyingShowCasesApp` が `KANAZAWA_LIVE=1` / `KANAZAWA_API_URL` を
-  ProcessInfo から読み、Live / Fixture を切り替える。デフォルト URL は
-  `http://localhost:4001/graphql`（4000 は他のローカルサーバーと競合しやすい
-  ため）。
-- `KanazawaWalk-Live` 共有スキームの Test / Launch アクションに
-  `KANAZAWA_LIVE=1` と `KANAZAWA_API_URL=http://localhost:4001/graphql` を
-  env で設定。
-- **T10 パリティテスト**：`InfrastructureTests/LiveParityT10Tests`（3 件、
-  `.serialized`）。URLProtocol stub で Apollo の HTTP を差し替え、Fixture と
-  同じ shape の JSON を返して Live クライアントの出力を Fixture と比較。
-  対象：`stories(query:"rain")`、`places(.sights)`、`place(unknown-id)`。
-- Build / Tests：`xcodebuild -scheme KanazawaWalk-Fixture / -Live
-  ...-skipMacroValidation build` 成功。`swift test` 合計 **52 件合格**
-  （Domain 7 / Clients 6 / Fixtures 21 / Place 2 / Stories 6 /
-  Itineraries 2 / Explore 3 / App 2 / **Infrastructure 3**）。
+- P0: 移行 + ハーネス（AGENTS.md, CLAUDE.md, .claude/, scripts/, Makefile, docs/testing.md）, 共有 Scheme, H2 / H6 / H7 実証
+- P1: SDL, fixtures/content.json + check-content, Domain / DesignSystem / Clients / Fixtures / GalleryFeature / PlaceFeature / ExploreFeature / AppFeature スケルトン, docs/design.md
+- P2: FavoritesClient (T03), StoriesFeature (T01 / T01b), StoryFeature (T02 reducer), Fixture T06 lock, Previews
+- P3: ItinerariesFeature (T05), Fixture clock T09, ExploreFeature 拡張 + T04 5カテゴリ, AppFeature 横断遷移 (T08 part)
+- P4: GraphQL operations + Apollo codegen, Infrastructure LiveContentClient / LiveMapper, T10 パリティ, KANAZAWA_LIVE 配線
+- **lane B**: Go バックエンド（vektah/gqlparser + MySQL 8.4 + Docker + 15 Go tests, API 側 T06 / T09 / N+1 / 冪等 / BAD_USER_INPUT）
+- P5: 引き渡し文書一式 + H1 / H3 実測 + Release hygiene
 
-## 作業中（ファイルと残り）
+## 不合格・未実行（理由と再開手順）
 
-なし（P4 範囲として）。
-
-## 不合格・未実行（理由、再開コマンド）
-
-- **T07（Live E2E）**：lane B（Go/gqlgen/MySQL）が未着手のため実施不能。
-  再開条件：バックエンドが起動し、`http://localhost:4001/graphql` に
-  Fixture 由来の seed が入っていること。手順：
-  ```
-  make dev        # docker compose up ≈ API + MySQL on :4001
-  make seed       # seed fixtures/content.json
-  xcodebuild test -scheme KanazawaWalk-Live \
-    -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.2' \
-    -skipMacroValidation
-  ```
-- **T04 Reduce Motion 分岐**：GalleryFeature にクロスフェード切替未実装。
-- **Snapshot / UI テスト**：導入見送り。P5 の verify-ui で整備可。
-- **Figma populate**：引き続き人の作業待ち。
-- **cachePolicy の切替**：refresh / Try again で `.networkOnly` に切替える
-  Feature レベルの配線は後続フェーズ。
-
-## 人の回答待ち
-
-- lane B バックエンドの開始を本会話で進めるか、別会話で開始するか。
-- 全画面の視覚確認（P3 から持ち越し）。
+- **T07（Live E2E）** 🕒：`make dev && make seed && xcodebuild test -scheme
+  KanazawaWalk-Live -destination 'platform=iOS Simulator,name=iPhone 17
+  Pro,OS=26.2' -skipMacroValidation`。lane B はマージ済みなので残るは
+  Docker 起動と実行のみ。
+- **T04 Reduce Motion** 🕒：GalleryFeature にクロスフェード切替が未実装。
+  `UIAccessibility.isReduceMotionEnabled` 相当のブランチを Reducer / View
+  に追加する follow-up。
+- **T08 の端末側**（VoiceOver / Dynamic Type 最大 / Dark / ja_JP locale）
+  🕒：swift-snapshot-testing と XCUITest の導入が前提。`make verify-ui`
+  を有効化する時点で実施。
+- **H4**（generation gate 削除検知）🕒：現状の T01 は 300ms デバウンス
+  しか検証していない。stale 応答を parked 配達するテストケースの追加が
+  follow-up。試作は P5 で安定しなかったため意図的に本流から外した。
+- **H5**（reviewer の cancel ID 二重検知）🕒：候補となる差分がまだない。
+  実差分が出たタイミングで `.claude/agents/reviewer.md` を回す。
+- **Figma populate** 🕒：書き込み可能な MCP か人の作業が必要。
+- **Release の Fixtures 完全除去** ⚠️：`AppFeature.target` から
+  `Fixtures` dep を抜く小リファクタが必要（Fixture 版 AppView preview
+  用の配線を Debug-only にする）。
 
 ## 次の担当者がはまりそうな点
 
-- `make graphql-codegen` は `--disable-sandbox` が必要（Apollo プラグインが
-  自身のパッケージディレクトリ外に書き込むため）。Makefile に組み込み済み。
-- 生成物 `iOSApplication/Sources/GraphQLAPI/` は SwiftPM のネストパッケージ
-  であり、`iOSApplication/Package.swift` から `.package(path:)` で参照。
-  schema / operations を更新したら `make graphql-codegen` → コミット。
-- `ContentClient.liveForTests(url: configuration:)` はテスト専用の
-  URLSession 注入口。URLProtocol スタブと組み合わせると Apollo ネットワーク
-  を丸ごと差し替えられる。
-- `StubURLProtocol.stub` はグローバル。T10 の `@Suite(.serialized)` で
-  直列化しているので新規テストもシリアル実行を前提にする。
-- Apollo 2.x では `.case(.sights)` に `_spi(Internal)` が付いているので
-  `GraphQLEnum(.sights)` と書く。Fragment 展開は `.fragments.xxx`。
-- Live scheme のデフォルト URL は `localhost:4001`。ローカル設定で port
-  が違うときは scheme の `KANAZAWA_API_URL` を書き換える。
+- `make graphql-codegen` は `--disable-sandbox` 必須（Makefile に内蔵）。
+- `apollo-ios-cli` は `.gitignore`。CLI は常に `make graphql-codegen`
+  経由で取得。
+- `make test-api` はホストに Docker が要る。Go は不要（D-新 3）。
+- Live スキームの `KANAZAWA_API_URL` は 4001 固定。別 port を使うときは
+  scheme XML か環境変数で上書き。
+- TCA 1.25+ の `@Reducer enum Path` は `extension Path.State: Equatable
+  {}` を明示する必要がある。
+- `swift test` を macOS で走らせるため `legacySwift` のレガシー Extensions
+  は `#if canImport(UIKit)` で囲んである。
+- `docs/decisions.md` の D-新 1〜3 は lane B のもの。P0 スペックの D-01〜
+  D-08 とは別枠（P2 以降で追加した設計判断）。

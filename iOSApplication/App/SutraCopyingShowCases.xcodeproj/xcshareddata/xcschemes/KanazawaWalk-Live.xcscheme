@@ -61,6 +61,11 @@
             value = "1"
             isEnabled = "YES">
          </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "KANAZAWA_API_URL"
+            value = "http://localhost:4001/graphql"
+            isEnabled = "YES">
+         </EnvironmentVariable>
       </EnvironmentVariables>
    </TestAction>
    <LaunchAction
@@ -93,6 +98,11 @@
          <EnvironmentVariable
             key = "KANAZAWA_LIVE"
             value = "1"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "KANAZAWA_API_URL"
+            value = "http://localhost:4001/graphql"
             isEnabled = "YES">
          </EnvironmentVariable>
       </EnvironmentVariables>

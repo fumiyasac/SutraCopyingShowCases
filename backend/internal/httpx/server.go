@@ -30,6 +30,11 @@ func (s *Server) Routes() http.Handler {
 		s.cors(w)
 		w.WriteHeader(http.StatusNoContent)
 	})
+	// GET /graphql returns a GraphiQL playground in debug so you can
+	// explore the schema in a browser. POST /graphql keeps the JSON API.
+	if s.Debug {
+		mux.HandleFunc("GET /graphql", s.graphiql)
+	}
 	return s.logging(mux)
 }
 
@@ -58,6 +63,73 @@ func (s *Server) graphql(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(resp)
 }
+
+// graphiql serves a minimal, dependency-free GraphiQL page that points at
+// POST /graphql on the same origin. Debug-only.
+func (s *Server) graphiql(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = w.Write([]byte(graphiqlHTML))
+}
+
+const graphiqlHTML = `<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Kanazawa Walk — GraphiQL</title>
+    <link rel="stylesheet" href="https://unpkg.com/graphiql@3/graphiql.min.css" />
+    <style>html, body, #root { height: 100%; margin: 0; }</style>
+  </head>
+  <body>
+    <div id="root">Loading GraphiQL…</div>
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.production.min.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/graphiql@3/graphiql.min.js"
+    ></script>
+    <script>
+      const fetcher = GraphiQL.createFetcher({ url: "/graphql" });
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(React.createElement(GraphiQL, {
+        fetcher,
+        defaultEditorToolsVisibility: true,
+        defaultQuery: ` + "`" + `# Welcome to Kanazawa Walk's GraphiQL.
+# A few queries to try:
+
+{
+  home {
+    hero { id title area }
+    picks { id title }
+    stories { id title minutes }
+    itineraries { id title totalMinutes stops { position } }
+  }
+}
+
+# Pagination (first=2, then feed nextCursor back in as after:)
+# {
+#   stories(first: 2) { items { id title publishedAt } nextCursor }
+# }
+
+# Search; 'rain' matches only story-rain.
+# {
+#   stories(query: "rain", first: 10) { items { id title tags } }
+# }
+
+# Events filtered by APP_NOW on the server.
+# {
+#   places(category: EVENTS) { id title startsAt endsAt }
+# }
+` + "`" + `
+      }));
+    </script>
+  </body>
+</html>`
 
 func (s *Server) cors(w http.ResponseWriter) {
 	if !s.Debug {

@@ -16,9 +16,12 @@
   が true の時は TabView(.page) を使わず、`.transition(.opacity)` と
   Prev/Next ボタンに切り替わる。閉じた後の index は変わらないので
   既存の gallery test は影響なし。
-- **AppFeature から Fixtures 依存を除去**。Release で `nm` 検査、
-  `FixtureContent` / `Fixtures` のシンボルが 0 件を確認。Release 衛生が
-  §11 の要件を満たした。
+- **AppFeature から Fixtures 依存を除去**。
+  その後 Xcode Build が「`No such module 'Fixtures'`」で失敗したため、
+  App xcodeproj の product dependency に Fixtures を明示追加して修正。
+  **注意**：`#if DEBUG import Fixtures` の仕組みで Release の実行経路は
+  Fixtures に触れないものの、SPM 製品は丸ごとリンクされるため Release
+  バイナリには Fixtures のシンボルが依然として残る（下記「未実行」参照）。
 - **H4 の reducer-level ドロップテスト**を StoriesFeatureTests に追加。
   世代の古い `firstPageResponse(.success/.failure)` を直接送って state が
   動かないことを assert。gate を削除すると実際に fail することを defect
@@ -43,7 +46,7 @@
 | 20 写真採用済み、仮画像ゼロ、alt + 出典あり | ✅ | `docs/assets.md`。 |
 | 編集可能な Figma URL + 主要 Frame を design.md に、実際に開いて確認 | 🕒 | populate 未着手（書き込み可能 MCP 不在）。URL は README / design.md に掲載済み。 |
 | README / `architecture.md` / `design.md` / `testing.md` / `assets.md` / `decisions.md` が現在のコードと一致 | ✅ | P5 handoff 時に全同期。 |
-| Release 成果物に Fixture / 起動引数処理 / HTTP / 秘密情報を含めない | ✅ | `#if DEBUG` で launch-arg / Fixture を切り離し、AppFeature の Fixtures 依存も撤去、Release の `nm` 検査で Fixtures シンボル 0 を確認。production URL は Info.plist key `KanazawaAPIEndpoint` で注入（deploy 時の作業）。 |
+| Release 成果物に Fixture / 起動引数処理 / HTTP / 秘密情報を含めない | ⚠️ 大部分達成 | `#if DEBUG` で launch-arg / Fixture **の実行経路** を切り離し、production URL は Info.plist key `KanazawaAPIEndpoint` で注入予定。残課題：Xcode Build を通すため App target が Fixtures を product dep として宣言しており、Release の `nm` 検査で約 800 件の Fixtures シンボルが残る。実行経路からは到達不可能だが、シンボル完全除去には Debug-only の中間 SwiftPM target 分割が必要（P5 新 follow-up）。 |
 | 既知の制約と v1 不採用項目が書かれている | ✅ | README 末尾 + 本 STATE.md。 |
 
 ## 完了 ID 一覧（P0〜P5 + 追い込み）
@@ -74,9 +77,24 @@
 - **Figma populate** 🕒：書き込み可能 MCP か人の作業。
 - **プロダクション Live URL**：Info.plist key `KanazawaAPIEndpoint` に
   実 URL を deploy 時に入れる（コード側の gate は既にある）。
+- **Release からの Fixtures シンボル完全除去** ⚠️：Xcode Build を通すため
+  App target が Fixtures を product dep として宣言している。`#if DEBUG`
+  で経路は切れているが SPM 製品は丸ごとリンクされるため Release にも
+  Fixtures の静的データとクラスが残る。完全除去には (a) Debug-only
+  の中間 SwiftPM target を切って `.fixture` 参照をそこに閉じ込める、
+  または (b) Xcode の link phase で configuration-conditional 除外、
+  どちらかが必要。
 
 ## 次の担当者がはまりそうな点
 
+- **App Xcode target の Fixtures 依存**：`SutraCopyingShowCasesApp.swift`
+  が `#if DEBUG import Fixtures` を持っているため、xcodeproj の
+  `packageProductDependencies` と Frameworks phase の両方に Fixtures
+  を入れている（`project.pbxproj` の `DE71A1B22D9FE28100F313DD` /
+  `DE71A1B32D9FE28100F313DD`）。Package.swift の `AppFeature.target` から
+  Fixtures を外しているので、「App 自体が直接 Fixtures にリンクする」が
+  single source of truth。これを再度外すときは SPM 側と xcodeproj 側の
+  両方を直すこと。
 - `make verify-ui` は iPhone 17 Pro iOS 26.2 Simulator が必須。別の
   Simulator を使うと snapshot が diff する可能性がある（device config を
   変更するか、baseline を再 record）。

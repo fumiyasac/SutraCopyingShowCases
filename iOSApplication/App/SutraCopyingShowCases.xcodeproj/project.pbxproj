@@ -15,6 +15,7 @@
 		DE71A1AD2D9FE27800F313DD /* Common in Frameworks */ = {isa = PBXBuildFile; productRef = DE71A1AC2D9FE27800F313DD /* Common */; };
 		DE71A1AF2D9FE27C00F313DD /* Extensions in Frameworks */ = {isa = PBXBuildFile; productRef = DE71A1AE2D9FE27C00F313DD /* Extensions */; };
 		DE71A1B12D9FE28000F313DD /* Infrastructure in Frameworks */ = {isa = PBXBuildFile; productRef = DE71A1B02D9FE28000F313DD /* Infrastructure */; };
+		DE71A1B32D9FE28100F313DD /* Fixtures in Frameworks */ = {isa = PBXBuildFile; productRef = DE71A1B22D9FE28100F313DD /* Fixtures */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -54,6 +55,7 @@
 				DE71A1AB2D9FE27400F313DD /* AppFeature in Frameworks */,
 				DE71A1AD2D9FE27800F313DD /* Common in Frameworks */,
 				DE71A1B12D9FE28000F313DD /* Infrastructure in Frameworks */,
+				DE71A1B32D9FE28100F313DD /* Fixtures in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -141,6 +143,7 @@
 				DE71A1AC2D9FE27800F313DD /* Common */,
 				DE71A1AE2D9FE27C00F313DD /* Extensions */,
 				DE71A1B02D9FE28000F313DD /* Infrastructure */,
+				DE71A1B22D9FE28100F313DD /* Fixtures */,
 			);
 			productName = SutraCopyingShowCases;
 			productReference = DE2416492AD0B060009A93B5 /* SutraCopyingShowCases.app */;
@@ -599,6 +602,10 @@
 		DE71A1AE2D9FE27C00F313DD /* Extensions */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Extensions;
+		};
+		DE71A1B22D9FE28100F313DD /* Fixtures */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Fixtures;
 		};
 		DE71A1B02D9FE28000F313DD /* Infrastructure */ = {
 			isa = XCSwiftPackageProductDependency;

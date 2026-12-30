@@ -1,0 +1,10 @@
+# Local overrides of backend defaults.
+.env
+
+# Go build artefacts (in case someone builds locally).
+/api
+/migrate
+/seed
+*.test
+*.out
+coverage.*

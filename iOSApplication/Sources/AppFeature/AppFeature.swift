@@ -96,10 +96,11 @@ public struct AppFeature {
                       !state.isSavingFavorite else { return .none }
                 if ids.contains(id) { ids.remove(id) } else { ids.insert(id) }
                 state.isSavingFavorite = true
+                let nextIDs = ids
                 return .run { send in
                     do {
-                        try await favoritesClient.save(ids)
-                        await send(.favoriteToggleCompleted(.success(ids)))
+                        try await favoritesClient.save(nextIDs)
+                        await send(.favoriteToggleCompleted(.success(nextIDs)))
                     } catch {
                         await send(.favoriteToggleCompleted(.failure(EquatableError(error))))
                     }

@@ -14,14 +14,28 @@ public struct StoriesView: View {
 
     public var body: some View {
         NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: KWSpacing.m) {
-                    header
-                    selectedScope
-                    content
+            Group {
+                if case .failed = store.status {
+                    VStack(alignment: .leading, spacing: KWSpacing.m) {
+                        header
+                        selectedScope
+                        content
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                    }
+                    .padding(.horizontal, KWSpacing.pageMargin)
+                    .padding(.top, KWSpacing.m)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: KWSpacing.m) {
+                            header
+                            selectedScope
+                            content
+                        }
+                        .padding(.horizontal, KWSpacing.pageMargin)
+                        .padding(.top, KWSpacing.m)
+                    }
                 }
-                .padding(.horizontal, KWSpacing.pageMargin)
-                .padding(.top, KWSpacing.m)
             }
             .background(KWColor.paper.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
@@ -95,7 +109,7 @@ public struct StoriesView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(KWColor.vermilion)
             }
-            .padding(.vertical, KWSpacing.l)
+            .frame(maxWidth: .infinity, alignment: .center)
 
         case .loaded, .loadingMore, .refreshing, .appendFailed:
             if store.items.isEmpty {

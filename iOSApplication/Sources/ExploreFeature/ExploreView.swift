@@ -15,15 +15,42 @@ public struct ExploreView: View {
 
     public var body: some View {
         NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: KWSpacing.l) {
-                    wordmark
-                    switch store.status {
-                    case .idle, .loading:
-                        skeleton
-                    case .failed:
+            Group {
+                if case .failed = store.status {
+                    VStack(alignment: .leading, spacing: KWSpacing.l) {
+                        wordmark
                         failure
-                    case .loaded:
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                    }
+                    .padding(.horizontal, KWSpacing.pageMargin)
+                    .padding(.top, KWSpacing.m)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                } else {
+                    scrollBody
+                }
+            }
+            .background(KWColor.paper.ignoresSafeArea())
+            .navigationBarTitleDisplayMode(.inline)
+        } destination: { store in
+            switch store.case {
+            case .place(let placeStore):      PlaceView(store: placeStore)
+            case .category(let catStore):     CategoryListView(store: catStore)
+            }
+        }
+        .task { send(.task) }
+    }
+
+    @ViewBuilder
+    private var scrollBody: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: KWSpacing.l) {
+                wordmark
+                switch store.status {
+                case .idle, .loading:
+                    skeleton
+                case .failed:
+                    EmptyView()
+                case .loaded:
                         if let home = store.home {
                             hero(place: home.hero)
                             categoryTiles
@@ -51,17 +78,7 @@ public struct ExploreView: View {
                 .padding(.top, KWSpacing.m)
                 .padding(.bottom, KWSpacing.xl)
             }
-            .background(KWColor.paper.ignoresSafeArea())
-            .navigationBarTitleDisplayMode(.inline)
-        } destination: { store in
-            switch store.case {
-            case .place(let placeStore):      PlaceView(store: placeStore)
-            case .category(let catStore):     CategoryListView(store: catStore)
-            }
         }
-        .task { send(.task) }
-    }
-
     @ViewBuilder
     private var wordmark: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -225,10 +242,14 @@ public struct CategoryListView: View {
                 case .idle, .loading:
                     ProgressView().tint(KWColor.inkSecondary)
                 case .failed:
-                    VStack {
+                    VStack(spacing: KWSpacing.m) {
                         Text("We couldn’t load this page.").foregroundStyle(KWColor.ink)
                         Button("Try again") { send(.tryAgainTapped) }
+                            .buttonStyle(.borderedProminent)
+                            .tint(KWColor.vermilion)
                     }
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, KWSpacing.xl)
                 case .loaded:
                     if store.places.isEmpty {
                         Text("Nothing to show here yet.").foregroundStyle(KWColor.inkSecondary)

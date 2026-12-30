@@ -15,19 +15,27 @@ public struct ItinerariesView: View {
 
     public var body: some View {
         NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: KWSpacing.m) {
-                    switch store.status {
-                    case .idle, .loading:
-                        skeleton
-                    case .failed:
-                        failure
-                    case .loaded:
-                        list
+            Group {
+                if case .failed = store.status {
+                    failure
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                        .padding(.horizontal, KWSpacing.pageMargin)
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: KWSpacing.m) {
+                            switch store.status {
+                            case .idle, .loading:
+                                skeleton
+                            case .failed:
+                                EmptyView()
+                            case .loaded:
+                                list
+                            }
+                        }
+                        .padding(.horizontal, KWSpacing.pageMargin)
+                        .padding(.vertical, KWSpacing.m)
                     }
                 }
-                .padding(.horizontal, KWSpacing.pageMargin)
-                .padding(.vertical, KWSpacing.m)
             }
             .background(KWColor.paper.ignoresSafeArea())
             .navigationTitle("Itineraries")

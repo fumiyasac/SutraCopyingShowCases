@@ -60,9 +60,9 @@ public struct AppFeature {
     public init() {}
 
     public var body: some ReducerOf<Self> {
-        Scope(state: \.explore, action: \.explore) { ExploreFeature() }
-        Scope(state: \.stories, action: \.stories) { StoriesFeature() }
-        Scope(state: \.itineraries, action: \.itineraries) { ItinerariesFeature() }
+        Scope(\.explore, action: \.explore) { ExploreFeature() }
+        Scope(\.stories, action: \.stories) { StoriesFeature() }
+        Scope(\.itineraries, action: \.itineraries) { ItinerariesFeature() }
         Reduce { state, action in
             switch action {
             case .task:

@@ -1,74 +1,94 @@
 # STATE
 
-更新：2026-12-30 (JST) / branch `main` / HEAD `bdf7164`
+更新：2026-12-30 (JST) / branch `main` / HEAD `e89eb84`
 
 ## 現在のフェーズと次の1手
 
-**P3 完了（Figma と Simulator 目視確認のみ未）。** 次は P4（Apollo をつないで
-T07・T10）、またはレーン B（バックエンド）の開始。開始文は §10 の P4 または
-レーン B 行を新しい会話で送る。
+**P4 大部分完了（T07 のみ lane B 待ちで blocked）。** 次は lane B（Go/gqlgen
+バックエンド）か、P5（引き渡し準備）。開始文は §10 の対応行を新しい会話で
+送る。lane B が完成すれば T07 が実施可能。
 
-## 完了（P3）
+## 完了（P4）
 
-- **ItinerariesFeature**（I01 + I02）新規モジュール。list は totalMinutes 昇順
-  （同値は ID 昇順）。I02 から PlaceFeature（`showsRelatedStories=false`）に
-  push。Back で同じ行に戻る。T05 を TestStore でロック。
-- **Fixture `now` 注入**：`ContentClient.fixture(now:)` ファクトリで
-  `endsAt <= now` のイベントを `home.picks` と `places(.events)` から除外。
-  `place(id:)` は終了後も返す（UI の「This event has ended.」表示用）。T09
-  を 3 ケースで実証（lights の終了 -1 秒 / 終了ちょうど / +1 日）。events
-  一覧は startsAt 昇順 + ID 昇順。
-- **ExploreFeature 拡張**：E01 のヒーロー + 5 カテゴリタイル（2 列 + 5 番目
-  全幅）+ Editor's Picks 横スクロール + Stories / Itineraries 2 本のバナー。
-  カテゴリタップは Explore 自身の StackState で E02 → E03。バナータップは
-  `delegate.openStoriesTab` / `.openItinerariesTab` を発行。E02
-  （CategoryListFeature）が独立の Reducer として分離され、
-  `delegate.placeTapped` で E03 を親に push させる。
-- **AppFeature 横断遷移**：新タブ `.itineraries`（Real `ItinerariesView`）。
-  Explore の 2 本の delegate を受け、対象タブの `path` を空にして
-  `selectedTab` を切り替える（§04 rule 2 "See all とバナーはパスを空に"）。
-- **T04**：5 カテゴリを順に push / load / assert / pop する TestStore。
-  各カテゴリの `PlaceID` 集合が期待どおりで、他カテゴリと混ざらない。
-- **T08 の自動化可能な部分**：英語漏れ（`scripts/check-english.sh`）、
-  タブ跨ぎ（`CrossTabDelegateTests`）、カードと save ボタンの分離
-  （既存 PlaceFeature / StoryFeature テスト）、画像欠損のフォールバック
-  コードパス（`KWImage.exists`）。VoiceOver / 最大文字 / Dark / 日本語ロケール
-  は Simulator と Snapshot/UI test が必要なので保留。
-- Build：`xcodebuild -scheme KanazawaWalk-Fixture ... -skipMacroValidation
-  build` 成功。Tests：`swift test` 合計 **49 件合格**（Domain 7 / Clients 6
-  / Fixtures 21 / Place 2 / Stories 6 / Itineraries 2 / Explore 3 / App 2）。
+- `graphql/operations/*.graphql` を 7 本（+ fragments）定義。Place / Story /
+  Itinerary ごとに list 用 slim と detail 用 full を分離（spec §06
+  「一覧用と詳細用の operation を分け」）。
+- `iOSApplication/apollo-codegen-config.json`（moduleType=swiftPackage）を
+  配置。`make graphql-codegen` で以下を一発化：
+  1. 無ければ `swift package apollo-cli-install`（--disable-sandbox 必須）
+  2. `./apollo-ios-cli generate`
+- 生成物を `iOSApplication/Sources/GraphQLAPI/` にネストした SwiftPM
+  パッケージとして配置。30 ファイル、`Package.swift` が apollo-ios 2.6.0 を
+  exact pin。iOSApplication の Package.swift から `.package(path:
+  "Sources/GraphQLAPI")` で参照。
+- `apollo-ios-cli` の 11 MB バイナリは `.gitignore` に追加して追跡しない。
+- `Infrastructure` モジュールを本実装化：
+  - `LiveContentClient.swift`：Apollo 2.x の URLSession ベース
+    `RequestChainNetworkTransport` + `DefaultInterceptorProvider.shared` +
+    `InMemoryNormalizedCache`。`run()` は Apollo 2.x の async fetch
+    （`SingleResponseFormat`）を使用し、`URLError` を
+    `LiveContentError.offline / .timeout / .server` に分類（spec §05）。
+  - `LiveMapper.swift`：Apollo 生成 Fragment（PlaceSlim / PlaceFull /
+    StorySlim / StoryFull / ItinerarySlim / ItineraryFull / PhotoFields）
+    を Domain 型に写す。未知の enum は `.decoding` を throw、TravelMode の
+    `.unknown` は nil に落とす。SPI の DataDict を避け、
+    `.fragments.xxx` 経由で参照。
+- `SutraCopyingShowCasesApp` が `KANAZAWA_LIVE=1` / `KANAZAWA_API_URL` を
+  ProcessInfo から読み、Live / Fixture を切り替える。デフォルト URL は
+  `http://localhost:4001/graphql`（4000 は他のローカルサーバーと競合しやすい
+  ため）。
+- `KanazawaWalk-Live` 共有スキームの Test / Launch アクションに
+  `KANAZAWA_LIVE=1` と `KANAZAWA_API_URL=http://localhost:4001/graphql` を
+  env で設定。
+- **T10 パリティテスト**：`InfrastructureTests/LiveParityT10Tests`（3 件、
+  `.serialized`）。URLProtocol stub で Apollo の HTTP を差し替え、Fixture と
+  同じ shape の JSON を返して Live クライアントの出力を Fixture と比較。
+  対象：`stories(query:"rain")`、`places(.sights)`、`place(unknown-id)`。
+- Build / Tests：`xcodebuild -scheme KanazawaWalk-Fixture / -Live
+  ...-skipMacroValidation build` 成功。`swift test` 合計 **52 件合格**
+  （Domain 7 / Clients 6 / Fixtures 21 / Place 2 / Stories 6 /
+  Itineraries 2 / Explore 3 / App 2 / **Infrastructure 3**）。
 
 ## 作業中（ファイルと残り）
 
-なし（P3 範囲として）。
+なし（P4 範囲として）。
 
 ## 不合格・未実行（理由、再開コマンド）
 
-- **UI 層の実機 / Simulator 確認**：Figma のレビュー資料として全画面の
-  Light / Dark / 最大文字のスクリーンショットが必要。P4 で
-  swift-snapshot-testing を導入する時点で実施。
-- **Reduce Motion 下の T04 ジェスチャ差替え**：仕様通り「クロスフェードに
-  替える」実装は `GalleryFeature` に未実装。P4 以降。
-- **T07 / T10**：Apollo Live と Live/Fixture の等価性は P4 で。
-- **Figma**：populate 未着手（P1 からの持ち越し）。
-- **H1 / H4 / H5**：規定の defect-injection 式テストを docs/testing に
-  仮置き。実装は後続フェーズで。
+- **T07（Live E2E）**：lane B（Go/gqlgen/MySQL）が未着手のため実施不能。
+  再開条件：バックエンドが起動し、`http://localhost:4001/graphql` に
+  Fixture 由来の seed が入っていること。手順：
+  ```
+  make dev        # docker compose up ≈ API + MySQL on :4001
+  make seed       # seed fixtures/content.json
+  xcodebuild test -scheme KanazawaWalk-Live \
+    -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.2' \
+    -skipMacroValidation
+  ```
+- **T04 Reduce Motion 分岐**：GalleryFeature にクロスフェード切替未実装。
+- **Snapshot / UI テスト**：導入見送り。P5 の verify-ui で整備可。
+- **Figma populate**：引き続き人の作業待ち。
+- **cachePolicy の切替**：refresh / Try again で `.networkOnly` に切替える
+  Feature レベルの配線は後続フェーズ。
 
 ## 人の回答待ち
 
-- 全画面の視覚確認（Fixture scheme を Simulator で起動して Explore / Stories
-  / Itineraries の 3 タブを回遊）。
-- Figma を populate するか / 書き込み可能な MCP を用意するか。
+- lane B バックエンドの開始を本会話で進めるか、別会話で開始するか。
+- 全画面の視覚確認（P3 から持ち越し）。
 
 ## 次の担当者がはまりそうな点
 
-- `ExploreFeature.Path` と `ItinerariesFeature.Path` はそれぞれ別の
-  NavigationStack。横断は AppFeature の delegate 分岐でのみ行う（spec §04
-  rule 2）。
-- `ContentClient.fixture` は property で後方互換、`fixture(now:)` が
-  ファクトリ。テストで clock を動かすときは `fixture(now:)` を直接注入。
-- `AppFeature.State.itineraries` の `path` も rule 2 でリセットされる。
-  rule 2 は Stories や Itineraries の search / filter は保持する。
-- `check-english.sh` は perl 版、BSD sed 依存はしない。
-- PlaceCategory enum の `.events` は fixture 時刻でフィルタされる。スナップ
-  ショットテスト導入時は `fixture(now:)` の時刻を明記して固定すること。
+- `make graphql-codegen` は `--disable-sandbox` が必要（Apollo プラグインが
+  自身のパッケージディレクトリ外に書き込むため）。Makefile に組み込み済み。
+- 生成物 `iOSApplication/Sources/GraphQLAPI/` は SwiftPM のネストパッケージ
+  であり、`iOSApplication/Package.swift` から `.package(path:)` で参照。
+  schema / operations を更新したら `make graphql-codegen` → コミット。
+- `ContentClient.liveForTests(url: configuration:)` はテスト専用の
+  URLSession 注入口。URLProtocol スタブと組み合わせると Apollo ネットワーク
+  を丸ごと差し替えられる。
+- `StubURLProtocol.stub` はグローバル。T10 の `@Suite(.serialized)` で
+  直列化しているので新規テストもシリアル実行を前提にする。
+- Apollo 2.x では `.case(.sights)` に `_spi(Internal)` が付いているので
+  `GraphQLEnum(.sights)` と書く。Fragment 展開は `.fragments.xxx`。
+- Live scheme のデフォルト URL は `localhost:4001`。ローカル設定で port
+  が違うときは scheme の `KANAZAWA_API_URL` を書き換える。

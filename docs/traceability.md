@@ -2,6 +2,14 @@
 
 ID (screen / scenario) → test name → last known result. Updated as features land.
 
+**Last full run: 2026-12-31 on `main`.**
+`make verify-fast` → L0 OK.
+`swift test --package-path iOSApplication` → **52 tests in 16 suites, all
+green** (Domain 7 · Clients 6 · Fixtures 21 · Place 2 · Stories 6 ·
+Itineraries 2 · Explore 3 · App 2 · Infrastructure 3).
+`xcodebuild -scheme KanazawaWalk-Fixture / -Live -skipMacroValidation build`
+→ BUILD SUCCEEDED on both.
+
 ## Status legend
 
 - ✅ **passed** — executed in a referenced session, evidence linked.
@@ -32,10 +40,10 @@ ID (screen / scenario) → test name → last known result. Updated as features 
 
 | ID | What it checks | Status | Note |
 |----|----------------|--------|------|
-| H1 | L0 detects feature → feature import | 🕒 | Vacuous today. |
+| H1 | L0 detects feature → feature import | ✅ | P5. Injected `import StoriesFeature` into `ExploreFeature.swift`; `scripts/check-deps.sh` flagged it and exited 1. Evidence in `docs/testing.md`. |
 | H2 | L0 detects Japanese UI string | ✅ | P2. |
-| H3 | L0 detects "rain" leak in fixtures | ✅ | `scripts/check-content.py`. |
-| H4 | TestStore T01 fails when generation check is removed | 🕒 | Mutation-style defect-injection harness later. |
-| H5 | reviewer flags shared cancel ID | 🕒 | Later. |
+| H3 | L0 detects "rain" leak in fixtures | ✅ | P5. Appended `"rain"` to `story-hands.tags`; `scripts/check-content.sh` flagged and exited 1. |
+| H4 | TestStore T01 fails when generation check is removed | 🕒 | P5 attempt showed today's T01 only asserts the 300 ms debounce; it does not fail when the stale-drop guard is removed. The missing case (parked request + out-of-order delivery) is a known follow-up. |
+| H5 | reviewer flags shared cancel ID | 🕒 | No candidate diff today; `.claude/agents/reviewer.md` runs on the first real case. |
 | H6 | PreToolUse hook blocks generated-file edit | ✅ | P0. |
 | H7 | Stop hook requires review record | ✅ | P0. |

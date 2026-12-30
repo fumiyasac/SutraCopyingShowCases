@@ -9,6 +9,10 @@ green** (Domain 7 · Clients 6 · Fixtures 21 · Place 2 · Stories 6 ·
 Itineraries 2 · Explore 3 · App 2 · Infrastructure 3).
 `xcodebuild -scheme KanazawaWalk-Fixture / -Live -skipMacroValidation build`
 → BUILD SUCCEEDED on both.
+**Live E2E T07**: `make dev` → iPhone 17 Pro iOS 26.2 Simulator →
+KanazawaWalk-Live app → Explore renders from real backend; API access
+log shows POST /graphql requests. Fixture Explore (Light + Dark) also
+captured. See `docs/handoff-screens/`.
 
 ## Status legend
 
@@ -29,7 +33,7 @@ Itineraries 2 · Explore 3 · App 2 · Infrastructure 3).
 | T04 (Reduce Motion) | — | 🕒 | GalleryFeature does not yet swap to cross-fade when Reduce Motion is on. |
 | T05 | `ItinerariesFeatureT05Tests.*` (2) | ✅ | P3. |
 | T06 | `FixturePaginationT06Tests.*` (11), `FixtureContentClientTests` (2) | ✅ | P2. |
-| T07 | — | 🕒 ready | lane B is merged; backend builds via `make dev` and `make seed` reads `fixtures/content.json` into MySQL 8.4 on :4001. To run: `make dev && make seed && xcodebuild test -scheme KanazawaWalk-Live …`. |
+| T07 | Manual: `make dev` + Live scheme on Simulator | ✅ | 2026-12-31. `make dev` brought up MySQL 8.4.6 + migrate + seed + api on :4001. `/healthz → {"status":"ok"}`. HomeQuery returned the expected hero (place-garden) / picks / stories / itineraries. StoriesQuery with `query:"rain"` returned only `story-rain`. The KanazawaWalk-Live-built app installed on iPhone 17 Pro iOS 26.2 rendered the Explore tab identically to Fixture; API access log showed the two POST /graphql requests. Screenshots in `docs/handoff-screens/`. |
 | T06 (API side) | `backend/internal/graph TestT06_StoriesPagingAndIntersection` | ✅ (per lane B agent report) | Verified inside the Docker test container as part of `make test-api`. |
 | T09 (API side) | `backend/internal/graph TestT09_EventFilteringByAppNow` | ✅ (per lane B agent report) | Same source. |
 | T08 | `CrossTabDelegateTests.*` (2), `check-english.sh`, `KWImage.exists` branch | ✅ (partial) | P3. VoiceOver / Dynamic Type max / Dark / Japanese locale still 🕒 (device-level). |

@@ -38,10 +38,16 @@ public struct PlaceView: View {
 
             if let g = store.scope(\.gallery, action: \.gallery) {
                 GalleryView(store: g)
-                    .transition(.opacity)
+                    .transition(
+                        .asymmetric(
+                            insertion: .scale(scale: 0.92).combined(with: .opacity),
+                            removal: .scale(scale: 0.92).combined(with: .opacity)
+                        )
+                    )
                     .zIndex(10)
             }
         }
+        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: store.gallery != nil)
         .task { send(.task) }
         .navigationTitle(store.place?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)

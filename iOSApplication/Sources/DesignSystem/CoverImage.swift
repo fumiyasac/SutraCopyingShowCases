@@ -15,20 +15,20 @@ public struct KWCoverImage: View {
     }
 
     public var body: some View {
-        Group {
-            if let photo, KWImage.exists(photo.assetKey) {
-                KWImage.named(photo.assetKey)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                KWPhotoPlaceholder(aspect: aspect)
+        Color.clear
+            .aspectRatio(aspect, contentMode: .fit)
+            .overlay {
+                if let photo, KWImage.exists(photo.assetKey) {
+                    KWImage.named(photo.assetKey)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    KWPhotoPlaceholder(aspect: aspect)
+                }
             }
-        }
-        .aspectRatio(aspect, contentMode: .fill)
-        .frame(maxWidth: .infinity)
-        .clipped()
-        .accessibilityLabel(photo?.alt ?? "")
-        .accessibilityHidden(photo == nil)
+            .clipped()
+            .accessibilityLabel(photo?.alt ?? "")
+            .accessibilityHidden(photo == nil)
     }
 }
 #endif

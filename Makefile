@@ -64,8 +64,12 @@ BACKEND_COMPOSE := docker compose -f backend/docker-compose.yml
 
 # `dev` runs migrate+seed (one-shot, "init" profile) then the long-lived
 # db + api. After bring-up, migrate/seed are gone from the compose state
-# so the Docker Desktop "Start" button only sees db + api.
+# so the Docker Desktop "Start" button only sees db + api. The leading
+# `down` removes stopped containers from a previous run so MySQL boots
+# against a fresh /var/run/mysqld tmpfs (otherwise a SIGKILL-terminated
+# db leaves a stale mysqld.sock.lock and refuses to start).
 dev:
+	@$(BACKEND_COMPOSE) --profile init down --remove-orphans >/dev/null 2>&1 || true
 	@$(BACKEND_COMPOSE) --profile init up --build -d
 	@echo "API will be at http://localhost:4001/graphql once healthy"
 	@$(BACKEND_COMPOSE) ps

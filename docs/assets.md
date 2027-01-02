@@ -45,3 +45,18 @@ current on-site conditions has not been done.
   response — update both together.
 - Banners (`banner-stories`, `banner-plans`) are decorative;
   `KWCoverImage` sets `accessibilityHidden` on them.
+
+## App icon
+
+A Kotoji-style two-legged stone lantern stands by the water in front of a
+morning sun. Original vector artwork; no photo or third-party material is used.
+Colors follow the Figma foundations: `paper` ground, `ink` lantern,
+`categoryFood` sun, `categorySights` water, and `vermilion` only for the small
+lantern window. Ripples use `surface` in Light and `moss` in Dark. The Tinted
+version is grayscale.
+
+- Editable sources: `docs/app-icon/AppIcon-{light,dark,tinted}.svg`.
+- Bundled output: `AppIcon.appiconset` in the App target, one 1024 × 1024
+  opaque sRGB PNG per appearance (Any / Dark / Tinted). iOS applies the mask.
+- To change the icon, edit the SVG, export at 1024 × 1024 and overwrite the PNG
+  with the same name.

@@ -37,6 +37,13 @@
 - 5 件の P5 follow-up 中 4 件（T04 Reduce Motion, Release Fixtures 除去,
   H4, T08 start）完了。Figma populate のみ継続保留。
 
+## アプリアイコン（2027-01-02）
+
+- `AppIcon.appiconset` に Light / Dark / Tinted の 3 枚を設定。原本 SVG と
+  差し替え手順は `docs/assets.md` の "App icon"。
+- **未実行**：Xcode ビルドと Simulator 表示（Linux で作業したため）。
+  再開コマンド：`make build`。
+
 ## §11 完了の定義（2026-12-31 時点の最新）
 
 | 項目 | 状態 | 根拠 / 未達理由 |
